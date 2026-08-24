@@ -1,13 +1,25 @@
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.algorithms.contracts import VARIANT_ALGORITHM_VERSION
 from app.algorithms.pipeline import enqueue_extraction_job
 from app.core.auth import current_user_id
 from app.core.http import ApiError
 from app.core.idempotency import complete_idempotency, reserve_idempotency
 from app.core.jobs import enqueue_unique_job
-from app.models import AlgorithmJob, Course, Material, Question
+from app.models import AlgorithmJob, Course, Material, Question, Submission
 from app.services import is_correct
+
+
+VARIANT_PAYLOAD = {
+    "count": 3,
+    "constraints": {
+        "sameKnowledgePoints": True,
+        "difficultyDelta": 1,
+        "avoidDuplicateStem": True,
+    },
+    "algorithmVersion": VARIANT_ALGORITHM_VERSION,
+}
 
 
 class SqlAlchemyJobRepository:
@@ -63,6 +75,7 @@ class SqlAlchemyJobRepository:
         course_id: str | None = None,
         question_id: str | None = None,
         payload: dict | None = None,
+        dedup_key: str | None = None,
     ) -> dict:
         reservation = reserve_idempotency(
             self._session,
@@ -79,11 +92,45 @@ class SqlAlchemyJobRepository:
             course_id=course_id,
             question_id=question_id,
             payload=payload,
+            dedup_key=dedup_key,
         )
         result = self._serialize_job(job)
         complete_idempotency(reservation, result)
         self._session.commit()
         return result
+
+    def _freeze_variant_request(self, question: Question) -> tuple[dict, dict, str]:
+        user_id = current_user_id(self._session)
+        submission = self._session.scalar(
+            select(Submission)
+            .where(
+                Submission.question_id == question.id,
+                Submission.course_id == question.course_id,
+                Submission.user_id == user_id,
+                Submission.correct.is_(False),
+                Submission.action == "submit",
+            )
+            .order_by(Submission.created_at.desc(), Submission.id.desc())
+            .limit(1)
+        )
+        if submission is None:
+            raise ApiError(
+                status_code=404,
+                code=6001,
+                message="没有可用于诊断的错误作答",
+            )
+        payload = {
+            "sourceSubmissionId": submission.id,
+            **VARIANT_PAYLOAD,
+        }
+        request_value = {
+            "questionId": question.id,
+            "sourceSubmissionId": submission.id,
+        }
+        dedup_key = (
+            f"variant_generation:question:{question.id}:submission:{submission.id}"
+        )
+        return payload, request_value, dedup_key
 
     def enqueue_extraction(
         self, *, request: dict, idempotency_key: str | None
@@ -143,14 +190,16 @@ class SqlAlchemyJobRepository:
         if not question_id:
             raise ApiError(status_code=400, code=1001, message="questionId 必填")
         question = self._get_question(question_id)
+        payload, request_value, dedup_key = self._freeze_variant_request(question)
         return self._enqueue_idempotent(
             scope=f"question:{question.id}:variant-generation",
             idempotency_key=idempotency_key,
-            request_value=request,
+            request_value=request_value,
             kind="variant_generation",
             course_id=question.course_id,
             question_id=question.id,
-            payload=request.get("payload", {}),
+            payload=payload,
+            dedup_key=dedup_key,
         )
 
     def get_job(self, job_id: str) -> dict:
@@ -197,13 +246,16 @@ class SqlAlchemyJobRepository:
         self, *, question_id: str, idempotency_key: str | None
     ) -> dict:
         question = self._get_question(question_id)
+        payload, request_value, dedup_key = self._freeze_variant_request(question)
         return self._enqueue_idempotent(
             scope=f"question:{question.id}:variant-generation",
             idempotency_key=idempotency_key,
-            request_value={"questionId": question.id},
+            request_value=request_value,
             kind="variant_generation",
             course_id=question.course_id,
             question_id=question.id,
+            payload=payload,
+            dedup_key=dedup_key,
         )
 
     def analyze(self, *, question_id: str, answer: str | None) -> dict:

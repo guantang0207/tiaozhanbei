@@ -1,5 +1,25 @@
 # 练习规划算法设计文档（对齐 ALEKS 三大可复现模块）
 
+## 生产算法边界（2026-08）
+
+本仓库有三条相互独立的模型路径：
+
+| 能力 | 当前 provider | 凭证 | 生产行为 |
+|---|---|---|---|
+| 诊断式变式与证据审查 | `diagnosis_dashscope` | `DASHSCOPE_API_KEY` | `DiagnosisVariantAdapter` 调用 DashScope；失败关闭，不回退占位算法 |
+| 练习规划中的题目生成 | Spark | `SPARK_API_PASSWORD` | 由 `SparkQuestionGenerator` 使用独立客户端 |
+| 本地 LoRA | 未来可选 `local-model` 路径 | 本地权重 | 当前生产 API 不导入 Torch/Transformers/PEFT，也不加载 LoRA |
+
+诊断式变式的真实数据流为：冻结错误 `Submission` → 组装原题、关联知识点和资料块 → 三阶段
+诊断 → 确定性训练控制 → 结构化候选生成 → 通用/证据/学科策略校验 → ORM 落库。任务始终
+保留 `sourceSubmissionId`，重试不会改取更新提交；0 道通过时以 7007 失败，1–2 道通过时完成
+并返回 warning。六类学科策略为 `math`、`language`、`humanities`、`science`、`programming`
+和保守回退的 `general`。
+
+变式 provider 错误映射为：未配置 7001、请求失败 7002、超时 7003、限流 7004、额度不足
+7005、内容拒绝 7006、输出校验失败 7007。7002/7003/7004 可按 worker 规则重试；其余不
+重试。日志和任务公开结果不得保存上游错误原文、完整学生答案、资料正文、Cookie 或密钥。
+
 > **定位**：本仓库实现 ALEKS 自适应学习系统的**三大 100% 可复现底层逻辑模块**，
 > 对应「前置约束合规率 98.7%」的核心算法。所有模块均为**学科无关、零第三方依赖（仅标准库）**。
 >

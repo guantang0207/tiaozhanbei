@@ -566,6 +566,7 @@ def test_fresh_schema_applies_daily_practice_defaults() -> None:
         and index["column_names"] == ["course_id", "planned_for"]
         for index in schema.get_indexes("tasks")
     )
+    engine.dispose()
 
 
 def test_upgraded_schema_backfills_daily_practice_outcomes() -> None:
@@ -644,14 +645,18 @@ def test_upgraded_schema_backfills_daily_practice_outcomes() -> None:
         and index["column_names"] == ["course_id", "planned_for"]
         for index in schema.get_indexes("tasks")
     )
+    engine.dispose()
 
 
 @pytest.fixture
 def planning_db() -> Session:
     engine = create_engine("sqlite:///:memory:")
     Base.metadata.create_all(engine)
-    with Session(engine) as session:
-        yield session
+    try:
+        with Session(engine) as session:
+            yield session
+    finally:
+        engine.dispose()
 
 
 @pytest.mark.parametrize(

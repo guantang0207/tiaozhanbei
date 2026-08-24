@@ -2,6 +2,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import {
   ApiError,
   RequestCancelledError,
+  getAlgorithmJob,
   getCourses,
   waitForAlgorithmJob,
 } from './client';
@@ -75,6 +76,85 @@ describe('API request contracts', () => {
       timeoutMs: 100,
     })).resolves.toMatchObject({ status: 'completed', progress: 100 });
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it('accepts a completed job with validated partial-generation metadata', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response({
+      id: 'job-partial',
+      kind: 'variant_generation',
+      status: 'completed',
+      stage: 'persisted',
+      progress: 100,
+      attempts: 1,
+      result: {
+        requestedCount: 3,
+        generatedCount: 1,
+        warnings: ['仅生成 1 道通过校验的变式题'],
+      },
+    })));
+
+    await expect(getAlgorithmJob('job-partial')).resolves.toMatchObject({
+      result: {
+        requestedCount: 3,
+        generatedCount: 1,
+        warnings: ['仅生成 1 道通过校验的变式题'],
+      },
+    });
+  });
+
+  it.each([
+    [{ requestedCount: '3', generatedCount: 1, warnings: [] }, 'requestedCount'],
+    [{ requestedCount: 3, generatedCount: null, warnings: [] }, 'generatedCount'],
+    [{ requestedCount: 3, generatedCount: 1, warnings: '不足数量' }, 'warnings array'],
+    [{ requestedCount: 3, generatedCount: 1, warnings: [7007] }, 'warning string'],
+  ])('rejects malformed job result metadata (%s: %s)', async (result) => {
+    vi.stubGlobal('fetch', vi.fn(async () => response({
+      id: 'job-malformed',
+      kind: 'variant_generation',
+      status: 'completed',
+      stage: 'persisted',
+      progress: 100,
+      attempts: 1,
+      result,
+    })));
+
+    await expect(getAlgorithmJob('job-malformed')).rejects.toMatchObject({ code: 1012 });
+  });
+
+  it.each([undefined, null])('keeps legacy jobs with result %s compatible', async (result) => {
+    const job = {
+      id: 'job-legacy',
+      kind: 'knowledge_extraction',
+      status: 'completed',
+      stage: 'persisted',
+      progress: 100,
+      attempts: 1,
+    };
+    if (result === null) job.result = null;
+    vi.stubGlobal('fetch', vi.fn(async () => response(job)));
+
+    await expect(getAlgorithmJob('job-legacy')).resolves.toMatchObject({ id: 'job-legacy' });
+  });
+
+  it('keeps non-variant job result payloads compatible', async () => {
+    vi.stubGlobal('fetch', vi.fn(async () => response({
+      id: 'job-knowledge',
+      kind: 'knowledge_extraction',
+      status: 'completed',
+      stage: 'persisted',
+      progress: 100,
+      attempts: 1,
+      result: {
+        schemaVersion: '1.0',
+        chunkCount: 4,
+        knowledgePointCount: 2,
+        warnings: [],
+      },
+    })));
+
+    await expect(getAlgorithmJob('job-knowledge')).resolves.toMatchObject({
+      result: { chunkCount: 4 },
+    });
   });
 
   it('cancels polling while a job is pending without surfacing a timeout', async () => {

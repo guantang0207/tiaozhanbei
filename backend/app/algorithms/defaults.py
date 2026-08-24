@@ -17,6 +17,7 @@ from zipfile import ZipFile
 
 from app.algorithms import registry
 from app.algorithms.contracts import (
+    VARIANT_ALGORITHM_VERSION,
     ChunkLocator,
     ChunkReference,
     CourseInput,
@@ -35,8 +36,10 @@ from app.algorithms.contracts import (
     QuestionOptionOutput,
     QuestionOutput,
     VariantConstraints,
+    VariantGenerationContext,
     VariantGenerationResult,
     VariantMetadata,
+    VariantProgressReporter,
 )
 from app.algorithms.spark_questions import SparkQuestionGenerator
 
@@ -343,11 +346,15 @@ class EvidenceVariantGenerator:
     def generate(
         self,
         *,
-        question: QuestionOutput,
+        context: VariantGenerationContext,
         count: int = 3,
         constraints: VariantConstraints | None = None,
+        progress: VariantProgressReporter | None = None,
     ) -> VariantGenerationResult:
         del constraints
+        question = context.question
+        if progress is not None:
+            progress("generating", 20)
         variants: list[QuestionOutput] = []
         for index in range(count):
             strategy = self.STRATEGIES[index % len(self.STRATEGIES)]
@@ -372,7 +379,22 @@ class EvidenceVariantGenerator:
         return VariantGenerationResult(
             original_question_id=question.key,
             variants=variants,
-            metadata=VariantMetadata(requested_count=count, generated_count=len(variants)),
+            metadata=VariantMetadata(
+                requested_count=count,
+                generated_count=len(variants),
+                algorithm_version=VARIANT_ALGORITHM_VERSION,
+                provider="evidence_test",
+                model="deterministic",
+                subject_family="general",
+                diagnosis_type="insufficient_evidence",
+                source_submission_id=context.learner_error.submission_id,
+                validation_summary={
+                    "requested_count": count,
+                    "accepted_count": len(variants),
+                    "rejected_count": 0,
+                    "generation_rounds": 1,
+                },
+            ),
         )
 
 
@@ -382,4 +404,3 @@ def register_default_algorithms(
     registry.register_knowledge_extractor(SourceMaterialKnowledgeExtractor())
     if question_generator is not None:
         registry.register_practice_planner(EvidencePracticePlanner(question_generator))
-    registry.register_variant_generator(EvidenceVariantGenerator())

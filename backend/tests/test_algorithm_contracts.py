@@ -151,7 +151,17 @@ def test_variant_result_requires_parent_and_strategy() -> None:
     result = VariantGenerationResult(
         original_question_id="question-db-id",
         variants=[variant],
-        metadata=VariantMetadata(requested_count=3, generated_count=1),
+        metadata=VariantMetadata(
+            requested_count=3,
+            generated_count=1,
+            algorithm_version="0.1.0",
+            provider="diagnosis_dashscope",
+            model="qwen-plus",
+            subject_family="math",
+            diagnosis_type="calculation_error",
+            source_submission_id="submission-1",
+            validation_summary={"accepted_count": 1},
+        ),
         warnings=["仅生成 1 道通过校验的变式题"],
     )
     assert result.metadata.generated_count == 1

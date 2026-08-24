@@ -1,0 +1,27 @@
+{
+  "expectedSubjectFamily": "general",
+  "problem": {
+    "problem_id": "general-1", "course_name": "综合素养", "course_goal": "依据说明识别分类规则", "question_type": "true_false",
+    "problem_text": "说明中称红色标签表示已完成，因此红色标签表示未完成。",
+    "options": [{"key": "T", "text": "正确", "correct": false}, {"key": "F", "text": "错误", "correct": true}],
+    "standard_answer": "F", "standard_solution": "说明明确红色标签代表已完成，所以题中说法错误。",
+    "knowledge_concepts": [{"key": "kp-rule", "name": "规则匹配"}],
+    "source_evidence": [{"key": "chunk-rule", "content": "红色标签表示任务已完成，灰色标签表示尚未完成。"}],
+    "difficulty": 2, "student_answer": "T", "student_solution_steps": [], "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生选择与说明规则相反。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["condition_omission"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "general-1", "subject_family": "general", "error_type": "condition_omission", "error_description": "忽略标签颜色对应的状态规则。", "first_error_step": null, "target_knowledge_point_keys": ["kp-rule"], "evidence_reviews": [{"evidence_key": "chunk-rule", "supports_diagnosis": true, "explanation": "资料给出两种标签的状态映射。"}], "confidence": 0.8, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "general-c1", "question_type": "true_false", "problem_text": "说明中称灰色表示未完成，因此灰色标签代表尚未完成。", "options": [{"key": "T", "text": "正确", "correct": true}, {"key": "F", "text": "错误", "correct": false}], "standard_answer": "T", "standard_solution": "该说法与资料中的灰色标签规则一致。", "knowledge_point_keys": ["kp-rule"], "source_chunk_keys": ["chunk-rule"], "difficulty": 2, "variant_strategy": "change_conditions", "subject_family": "general", "diagnosis_summary": "练习规则匹配"},
+      {"candidate_id": "general-c2", "question_type": "true_false", "problem_text": "说明中称红色表示已完成，因此红色标签代表完成状态。", "options": [{"key": "T", "text": "正确", "correct": true}, {"key": "F", "text": "错误", "correct": false}], "standard_answer": "T", "standard_solution": "题中陈述直接符合资料给出的红色标签规则。", "knowledge_point_keys": ["kp-rule"], "source_chunk_keys": ["chunk-rule"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "general", "diagnosis_summary": "识别说明中的状态映射"},
+      {"candidate_id": "general-c3", "question_type": "true_false", "problem_text": "说明中称灰色表示尚未完成，因此灰色标签代表已完成。", "options": [{"key": "T", "text": "正确", "correct": false}, {"key": "F", "text": "错误", "correct": true}], "standard_answer": "F", "standard_solution": "资料指出灰色代表尚未完成，题中结论与规则相反。", "knowledge_point_keys": ["kp-rule"], "source_chunk_keys": ["chunk-rule"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "general", "diagnosis_summary": "纠正遗漏规则条件的错误"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "general-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "general-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "general-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}

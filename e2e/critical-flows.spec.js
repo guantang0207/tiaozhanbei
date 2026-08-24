@@ -30,11 +30,26 @@ const wrongAnswers = Array.from({ length: 11 }, (_, index) => ({
   courseId: 'course-1',
 }));
 
+const originalVariantStem = '前序遍历首先访问哪个结点？';
+const generatedVariant = {
+  id: 'variant-generated-1',
+  type: 'choice',
+  question: '后序遍历最后访问哪个结点？',
+  options: [
+    { key: 'A', text: '根结点' },
+    { key: 'B', text: '叶结点' },
+  ],
+  hint: '回忆后序遍历的访问顺序。',
+  knowledgePoints: ['树的遍历'],
+};
+
 function envelope(data) {
   return { code: 0, message: 'success', data, requestId: 'e2e-request' };
 }
 
 async function mockApi(page) {
+  let variantJobRequests = 0;
+  let variantJobCompleted = false;
   await page.route(url => url.pathname.startsWith('/api/'), async route => {
     const url = new URL(route.request().url());
     const pathname = url.pathname;
@@ -98,6 +113,40 @@ async function mockApi(page) {
         progress: 100,
         attempts: 1,
       };
+    } else if (pathname === '/api/questions/question-1/variants' && method === 'GET') {
+      data = variantJobCompleted ? [generatedVariant] : [];
+    } else if (pathname === '/api/llm/variants/question-1' && method === 'POST') {
+      data = {
+        id: 'variant-job-1',
+        kind: 'variant_generation',
+        status: 'pending',
+        stage: 'queued',
+        progress: 0,
+        attempts: 0,
+      };
+    } else if (pathname === '/api/algorithm-jobs/variant-job-1' && method === 'GET') {
+      variantJobRequests += 1;
+      if (variantJobRequests === 1) {
+        data = {
+            id: 'variant-job-1',
+            kind: 'variant_generation',
+            status: 'running',
+            stage: 'diagnosing',
+            progress: 20,
+            attempts: 1,
+          };
+      } else {
+        variantJobCompleted = true;
+        data = {
+            id: 'variant-job-1',
+            kind: 'variant_generation',
+            status: 'completed',
+            stage: 'persisted',
+            progress: 100,
+            attempts: 1,
+            result: { requestedCount: 3, generatedCount: 1, warnings: [] },
+          };
+      }
     } else {
       await route.fulfill({
         status: 404,
@@ -183,4 +232,21 @@ test('loads wrong answers from the next server page without hiding existing item
   await page.locator('.wa-load-more').scrollIntoViewIfNeeded();
   await expect(page.locator('.wrong-item')).toHaveCount(wrongAnswers.length);
   await expect(page.getByText('已加载全部错题')).toBeVisible();
+});
+
+test('observes diagnosis before rendering a grounded generated variant', async ({ page }) => {
+  const enqueueRequest = page.waitForRequest(request => (
+    request.method() === 'POST'
+    && new URL(request.url()).pathname === '/api/llm/variants/question-1'
+    && Boolean(request.headers()['idempotency-key'])
+  ));
+
+  await page.goto('/#/variant-practice/question-1');
+  await enqueueRequest;
+
+  const progress = page.getByRole('status');
+  await expect(progress).toContainText('分析错误原因');
+  await expect(progress).toContainText('20%');
+  await expect(page.getByText(generatedVariant.question)).toBeVisible();
+  await expect(page.getByText(originalVariantStem)).toHaveCount(0);
 });

@@ -1,0 +1,34 @@
+{
+  "expectedSubjectFamily": "math",
+  "problem": {
+    "problem_id": "math-1",
+    "course_name": "小学数学",
+    "course_goal": "掌握一位数乘法",
+    "question_type": "fill",
+    "problem_text": "每盒有6支笔，4盒共有多少支？",
+    "options": null,
+    "standard_answer": "24",
+    "standard_solution": "每盒数量乘盒数，6×4得到24支。",
+    "knowledge_concepts": [{"key": "kp-multiply", "name": "乘法意义"}],
+    "source_evidence": [{"key": "chunk-multiply", "content": "求几个相同加数的和可以用乘法。"}],
+    "difficulty": 2,
+    "student_answer": "10",
+    "student_solution_steps": [],
+    "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生把乘法误作加法。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["concept_misunderstanding"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "math-1", "subject_family": "math", "error_type": "concept_misunderstanding", "error_description": "未理解相同加数求和的乘法意义。", "first_error_step": null, "target_knowledge_point_keys": ["kp-multiply"], "evidence_reviews": [{"evidence_key": "chunk-multiply", "supports_diagnosis": true, "explanation": "资料给出乘法适用条件。"}], "confidence": 0.9, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "math-c1", "question_type": "fill", "problem_text": "每袋有5个苹果，3袋共有多少个？", "options": null, "standard_answer": "15", "standard_solution": "求3个5的和，用5×3得到15个。", "knowledge_point_keys": ["kp-multiply"], "source_chunk_keys": ["chunk-multiply"], "difficulty": 2, "variant_strategy": "change_parameters", "subject_family": "math", "diagnosis_summary": "练习乘法意义"},
+      {"candidate_id": "math-c2", "question_type": "fill", "problem_text": "每排坐7人，2排共有多少人？", "options": null, "standard_answer": "14", "standard_solution": "求2个7的和，用7×2得到14人。", "knowledge_point_keys": ["kp-multiply"], "source_chunk_keys": ["chunk-multiply"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "math", "diagnosis_summary": "练习相同加数求和"},
+      {"candidate_id": "math-c3", "question_type": "fill", "problem_text": "每组有8名同学，3组共有多少名？", "options": null, "standard_answer": "24", "standard_solution": "求3个8的和，用8×3得到24名。", "knowledge_point_keys": ["kp-multiply"], "source_chunk_keys": ["chunk-multiply"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "math", "diagnosis_summary": "纠正把乘法当加法的误解"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "math-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "math-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "math-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}

@@ -133,6 +133,9 @@ validation_results.json
 test_*.py
 *_test.py
 
+# 包内 tests/ 是正式回归套件，不属于临时脚本
+!tests/test_*.py
+
 # API 密钥和配置
 config/secrets.*
 config/*.local

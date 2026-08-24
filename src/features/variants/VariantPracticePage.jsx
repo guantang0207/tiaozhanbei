@@ -15,6 +15,15 @@ import AccessibleModal from '../../components/AccessibleModal';
 import '../../components/Skeleton.css';
 import './VariantPracticePage.css';
 
+const STAGE_LABELS = {
+  queued: '等待生成',
+  preparing_input: '准备错题上下文',
+  diagnosing: '分析错误原因',
+  generating: '生成针对性变式题',
+  validating: '校验题目质量',
+  persisting: '保存变式题',
+};
+
 function createAttemptId() {
   return globalThis.crypto?.randomUUID?.() || `variant-${Date.now()}-${Math.random()}`;
 }
@@ -37,41 +46,84 @@ export default function VariantPracticePage() {
   const [showPointsSheet, setShowPointsSheet] = useState(false);
   const [loading, setLoading] = useState(true);
   const [loadError, setLoadError] = useState(null);
+  const [generationProgress, setGenerationProgress] = useState(null);
+  const [generationWarnings, setGenerationWarnings] = useState([]);
   const [actionError, setActionError] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const attemptIdsRef = useRef(new Map());
   const generationRequestIdRef = useRef(createAttemptId());
   const actionControllerRef = useRef(null);
 
+  const resetQuestionScope = useCallback(() => {
+    const activeAction = actionControllerRef.current;
+    activeAction?.abort();
+    if (actionControllerRef.current === activeAction) actionControllerRef.current = null;
+    attemptIdsRef.current.clear();
+    setQuestions([]);
+    setCurrentIdx(0);
+    setSelectedAnswer(null);
+    setFillAnswer('');
+    setResult(null);
+    setUsedHint(false);
+    setHintShown(false);
+    setAnswersLog([]);
+    setShowFinal(false);
+    setShowPointsSheet(false);
+    setActionError('');
+    setSubmitting(false);
+  }, []);
+
   const loadVariants = useCallback(async ({ signal } = {}) => {
+    resetQuestionScope();
     setLoading(true);
     setLoadError(null);
+    setGenerationProgress(null);
+    setGenerationWarnings([]);
     try {
       let data = await getVariantQuestions(id, { signal });
+      if (signal?.aborted) return;
       if (data.length === 0) {
+        setGenerationProgress({ stage: 'queued', progress: 0 });
         const job = await generateVariants(id, {
           signal,
           idempotencyKey: generationRequestIdRef.current,
         });
-        await waitForAlgorithmJob(job.id, { signal });
+        if (signal?.aborted) return;
+        const completedJob = await waitForAlgorithmJob(job.id, {
+          signal,
+          onProgress: jobProgress => {
+            if (signal?.aborted) return;
+            setGenerationProgress({
+              stage: jobProgress.stage,
+              progress: jobProgress.progress,
+            });
+          },
+        });
+        if (signal?.aborted) return;
+        setGenerationWarnings(
+          Array.isArray(completedJob.result?.warnings) ? completedJob.result.warnings : [],
+        );
         data = await getVariantQuestions(id, { signal });
       }
+      if (signal?.aborted) return;
       setQuestions(Array.isArray(data) ? data : (data?.items || []));
       setCurrentIdx(0);
     } catch (error) {
-      if (isRequestCancelled(error)) return;
+      if (signal?.aborted || isRequestCancelled(error)) return;
       setQuestions([]);
       setLoadError(error);
     } finally {
       if (!signal?.aborted) setLoading(false);
     }
-  }, [id]);
+  }, [id, resetQuestionScope]);
   const startLoad = useAbortableLoader(loadVariants);
 
   useEffect(() => {
     void startLoad();
     return () => {
-      actionControllerRef.current?.abort();
+      const activeAction = actionControllerRef.current;
+      activeAction?.abort();
+      if (actionControllerRef.current === activeAction) actionControllerRef.current = null;
     };
   }, [startLoad]);
 
@@ -101,14 +153,20 @@ export default function VariantPracticePage() {
         courseId,
         clientAttemptId: attemptIdsRef.current.get(attemptSignature),
       }, { signal: controller.signal });
+      if (controller.signal.aborted || actionControllerRef.current !== controller) return;
       setResult({ ...data, action });
       setAnswersLog(log => [...log, action === 'view_answer' ? 'looked' : data.correct ? 'correct' : 'wrong']);
     } catch (error) {
-      if (!isRequestCancelled(error)) setActionError(getErrorMessage(error));
+      if (
+        controller.signal.aborted
+        || actionControllerRef.current !== controller
+        || isRequestCancelled(error)
+      ) return;
+      setActionError(getErrorMessage(error));
     } finally {
       if (actionControllerRef.current === controller) {
         actionControllerRef.current = null;
-        setSubmitting(false);
+        if (!controller.signal.aborted) setSubmitting(false);
       }
     }
   };
@@ -130,9 +188,24 @@ export default function VariantPracticePage() {
   const allWrong = answersLog.length === questions.length && correctCount === 0;
 
   if (loading) {
+    const stageLabel = generationProgress
+      ? STAGE_LABELS[generationProgress.stage] || '生成变式题'
+      : null;
+    const progress = Number.isFinite(generationProgress?.progress)
+      ? generationProgress.progress
+      : 0;
     return (
       <div className="vp-page">
         <VariantHeader navigate={navigate} />
+        {stageLabel && (
+          <div className="vp-generation-progress" role="status" aria-live="polite">
+            <div className="vp-generation-progress-copy">
+              <span>{stageLabel}</span>
+              <strong>{progress}%</strong>
+            </div>
+            <progress value={progress} max="100" aria-label={`${stageLabel}进度`} />
+          </div>
+        )}
         <div className="vp-skeleton"><QuestionSkeleton /></div>
       </div>
     );
@@ -150,6 +223,12 @@ export default function VariantPracticePage() {
         <span className="vp-nav-title">变式练习</span>
         <button className="vp-points-btn" onClick={() => setShowPointsSheet(true)}>知识点</button>
       </div>
+
+      {generationWarnings.length > 0 && (
+        <div className="vp-generation-warning" role="status" aria-live="polite">
+          {generationWarnings.map(warning => <p key={warning}>{warning}</p>)}
+        </div>
+      )}
 
       {!showFinal && (
         <div className="vp-question-area">

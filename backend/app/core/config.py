@@ -1,7 +1,7 @@
 from functools import lru_cache
 from pathlib import Path
 
-from pydantic import field_validator
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -48,6 +48,15 @@ class Settings(BaseSettings):
     spark_timeout_seconds: int = 60
     spark_max_retries: int = 2
     spark_evidence_char_limit: int = 12000
+    variant_algorithm_provider: str = "diagnosis_dashscope"
+    dashscope_api_key: str | None = None
+    dashscope_base_url: str = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+    dashscope_variant_model: str = "qwen-plus"
+    dashscope_review_model: str = "qwen-plus"
+    variant_timeout_seconds: int = Field(default=90, gt=0)
+    variant_max_generation_rounds: int = Field(default=2, ge=1, le=2)
+    variant_evidence_char_limit: int = Field(default=12000, gt=0)
+    variant_min_review_score: float = Field(default=0.75, ge=0, le=1)
 
     model_config = SettingsConfigDict(env_file=".env", extra="ignore")
 
@@ -72,6 +81,59 @@ class Settings(BaseSettings):
         }:
             return None
         return normalized
+
+    @field_validator(
+        "variant_algorithm_provider",
+        "dashscope_base_url",
+        "dashscope_variant_model",
+        "dashscope_review_model",
+        mode="before",
+    )
+    @classmethod
+    def normalize_variant_strings(cls, value: object) -> object:
+        if not isinstance(value, str):
+            return value
+        normalized = value.strip()
+        if not normalized:
+            raise ValueError("variant configuration strings cannot be empty")
+        return normalized
+
+    @field_validator("dashscope_api_key", mode="before")
+    @classmethod
+    def reject_placeholder_dashscope_key(cls, value: object) -> object:
+        if value is None:
+            return None
+        normalized = str(value).strip()
+        folded = normalized.casefold().replace("_", "-")
+        if (
+            folded in {
+                "",
+                "change-me",
+                "changeme",
+                "your-api-key",
+                "your-dashscope-api-key",
+                "sk-your-dashscope-key",
+                "placeholder",
+                "none",
+                "null",
+            }
+            or (folded.startswith("<") and folded.endswith(">") and "api" in folded)
+        ):
+            return None
+        return normalized
+
+    @field_validator(
+        "variant_timeout_seconds",
+        "variant_max_generation_rounds",
+        "variant_evidence_char_limit",
+        "variant_min_review_score",
+        mode="before",
+    )
+    @classmethod
+    def reject_boolean_variant_numbers(cls, value: object) -> object:
+        if isinstance(value, bool):
+            raise ValueError("variant numeric configuration cannot be boolean")
+        return value
 
 
 @lru_cache

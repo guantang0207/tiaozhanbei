@@ -1,0 +1,27 @@
+{
+  "expectedSubjectFamily": "humanities",
+  "problem": {
+    "problem_id": "humanities-1", "course_name": "中国历史", "course_goal": "依据材料分析历史现象", "question_type": "choice",
+    "problem_text": "材料记载商旅往来频繁，这最能说明什么？",
+    "options": [{"key": "A", "text": "商业交流活跃", "correct": true}, {"key": "B", "text": "农业完全停止", "correct": false}],
+    "standard_answer": "A", "standard_solution": "依据材料中商旅往来频繁，可判断商业交流活跃。",
+    "knowledge_concepts": [{"key": "kp-material", "name": "材料实证"}],
+    "source_evidence": [{"key": "chunk-history", "content": "史料显示道路上商旅往来频繁，市镇交易增加。"}],
+    "difficulty": 2, "student_answer": "B", "student_solution_steps": [], "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生结论与材料中的商业活动相反。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["reasoning_error"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "humanities-1", "subject_family": "humanities", "error_type": "reasoning_error", "error_description": "没有从材料事实推出对应结论。", "first_error_step": null, "target_knowledge_point_keys": ["kp-material"], "evidence_reviews": [{"evidence_key": "chunk-history", "supports_diagnosis": true, "explanation": "资料明确支持商业交流活跃。"}], "confidence": 0.91, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "humanities-c1", "question_type": "choice", "problem_text": "材料称市镇店铺数量增加，这最能反映什么？", "options": [{"key": "A", "text": "商品交易发展", "correct": true}, {"key": "B", "text": "人口全部迁出", "correct": false}], "standard_answer": "A", "standard_solution": "材料中的店铺增加直接反映商品交易发展。", "knowledge_point_keys": ["kp-material"], "source_chunk_keys": ["chunk-history"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "humanities", "diagnosis_summary": "练习材料到结论的推理"},
+      {"candidate_id": "humanities-c2", "question_type": "choice", "problem_text": "史料记载道路上货车增多，这一现象说明什么？", "options": [{"key": "A", "text": "商贸运输活跃", "correct": true}, {"key": "B", "text": "道路失去用途", "correct": false}], "standard_answer": "A", "standard_solution": "货车增多是商贸运输活跃的材料证据。", "knowledge_point_keys": ["kp-material"], "source_chunk_keys": ["chunk-history"], "difficulty": 2, "variant_strategy": "change_conditions", "subject_family": "humanities", "diagnosis_summary": "根据证据选择结论"},
+      {"candidate_id": "humanities-c3", "question_type": "choice", "problem_text": "材料中集市成交次数上升，应得出哪项判断？", "options": [{"key": "A", "text": "市场活动增强", "correct": true}, {"key": "B", "text": "交易活动消失", "correct": false}], "standard_answer": "A", "standard_solution": "成交次数上升说明市场活动增强，结论来自给定史料。", "knowledge_point_keys": ["kp-material"], "source_chunk_keys": ["chunk-history"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "humanities", "diagnosis_summary": "纠正无视材料的推断"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "humanities-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "humanities-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "humanities-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}

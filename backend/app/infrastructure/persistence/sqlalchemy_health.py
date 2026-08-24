@@ -6,7 +6,7 @@ from datetime import UTC, datetime, timedelta
 from sqlalchemy import func, select, text
 from sqlalchemy.orm import Session
 
-from app.algorithms.registry import algorithm_status
+from app.algorithms.registry import algorithm_status, variant_registration_identity
 from app.core.config import get_settings
 from app.core.http import get_request_id
 from app.models import WorkerHeartbeat
@@ -36,6 +36,16 @@ class SqlAlchemyReadinessProbe:
             checks["migration"] = False
 
         algorithms = algorithm_status()
+        variant_identity = variant_registration_identity()
+        algorithms["variant_generation"] = bool(
+            settings.variant_algorithm_provider == "diagnosis_dashscope"
+            and settings.dashscope_api_key
+            and algorithms["variant_generation"]
+            and variant_identity is not None
+            and variant_identity.production_ready
+            and variant_identity.provider == "diagnosis_dashscope"
+            and variant_identity.model == settings.dashscope_variant_model
+        )
         checks["algorithms"] = algorithms
         algorithms_ready = all(algorithms.values())
         spark_ready = bool(settings.spark_api_password)

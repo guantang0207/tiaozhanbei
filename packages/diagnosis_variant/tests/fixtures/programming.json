@@ -1,0 +1,27 @@
+{
+  "expectedSubjectFamily": "programming",
+  "problem": {
+    "problem_id": "programming-1", "course_name": "Python程序设计", "course_goal": "理解循环执行次数", "question_type": "choice",
+    "problem_text": "range(3) 产生几个整数？",
+    "options": [{"key": "A", "text": "3个", "correct": true}, {"key": "B", "text": "4个", "correct": false}],
+    "standard_answer": "A", "standard_solution": "range(3) 表示从0到2的三个整数，因此答案为A。",
+    "knowledge_concepts": [{"key": "kp-range", "name": "range边界"}],
+    "source_evidence": [{"key": "chunk-range", "content": "range(n) 生成0到n-1，共n个整数。"}],
+    "difficulty": 2, "student_answer": "B", "student_solution_steps": [], "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生把停止值计入范围。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["concept_misunderstanding"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "programming-1", "subject_family": "programming", "error_type": "concept_misunderstanding", "error_description": "误以为range包含停止值。", "first_error_step": null, "target_knowledge_point_keys": ["kp-range"], "evidence_reviews": [{"evidence_key": "chunk-range", "supports_diagnosis": true, "explanation": "资料明确停止值不包含在范围中。"}], "confidence": 0.93, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "programming-c1", "question_type": "choice", "problem_text": "range(5) 产生几个整数？", "options": [{"key": "A", "text": "5个", "correct": true}, {"key": "B", "text": "6个", "correct": false}], "standard_answer": "A", "standard_solution": "range(5) 表示0到4，共5个整数。", "knowledge_point_keys": ["kp-range"], "source_chunk_keys": ["chunk-range"], "difficulty": 2, "variant_strategy": "change_parameters", "subject_family": "programming", "diagnosis_summary": "练习停止值不包含规则"},
+      {"candidate_id": "programming-c2", "question_type": "choice", "problem_text": "列表由range(2)构造时包含几个元素？", "options": [{"key": "A", "text": "2个", "correct": true}, {"key": "B", "text": "3个", "correct": false}], "standard_answer": "A", "standard_solution": "range(2) 对应0和1，因此列表含2个元素。", "knowledge_point_keys": ["kp-range"], "source_chunk_keys": ["chunk-range"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "programming", "diagnosis_summary": "迁移range边界概念"},
+      {"candidate_id": "programming-c3", "question_type": "choice", "problem_text": "range(7) 的最后一个整数是什么？", "options": [{"key": "A", "text": "6", "correct": true}, {"key": "B", "text": "7", "correct": false}], "standard_answer": "A", "standard_solution": "停止值7不包含，所以最后一个整数是6。", "knowledge_point_keys": ["kp-range"], "source_chunk_keys": ["chunk-range"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "programming", "diagnosis_summary": "纠正包含停止值的误解"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "programming-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "programming-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "programming-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}
