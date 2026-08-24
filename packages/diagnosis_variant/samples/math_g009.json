@@ -1,0 +1,30 @@
+{
+  "case_id": "math_g009",
+  "question": {
+    "text": "农场有6排苹果树，每排8棵，一共有多少棵？",
+    "standard_answer": "48棵",
+    "standard_solution": [
+      "6×8=48"
+    ],
+    "knowledge_points": [
+      "KC_EQUAL_GROUPS"
+    ]
+  },
+  "student_response": {
+    "answer": "14棵",
+    "steps": [
+      "6+8=14"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "knowledge_transfer_failure",
+    "target_kc": "KC_EQUAL_GROUPS",
+    "description": "学生在新的场景中未识别出相同份数结构。",
+    "confidence": 0.75,
+    "evidence": [
+      "相同数量关系被错误处理为加法"
+    ],
+    "needs_human_review": true
+  }
+}

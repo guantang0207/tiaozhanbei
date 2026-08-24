@@ -1,0 +1,31 @@
+{
+  "case_id": "math_g003",
+  "question": {
+    "text": "一根绳子长3米，用去了80厘米，还剩多少厘米？",
+    "standard_answer": "220厘米",
+    "standard_solution": [
+      "3米=300厘米",
+      "300-80=220"
+    ],
+    "knowledge_points": [
+      "KC_UNIT_CONVERSION_LENGTH"
+    ]
+  },
+  "student_response": {
+    "answer": "-77厘米",
+    "steps": [
+      "3-80=-77"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "representation_error",
+    "target_kc": "KC_UNIT_CONVERSION_LENGTH",
+    "description": "学生未统一单位，直接进行米和厘米之间的减法。",
+    "confidence": 0.95,
+    "evidence": [
+      "计算前没有单位转换"
+    ],
+    "needs_human_review": false
+  }
+}

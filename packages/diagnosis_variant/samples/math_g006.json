@@ -1,0 +1,30 @@
+{
+  "case_id": "math_g006",
+  "question": {
+    "text": "小明有45张卡片，小红比小明少18张，小红有多少张？",
+    "standard_answer": "27张",
+    "standard_solution": [
+      "45-18=27"
+    ],
+    "knowledge_points": [
+      "KC_DIFFERENCE_RELATION"
+    ]
+  },
+  "student_response": {
+    "answer": "63张",
+    "steps": [
+      "45+18=63"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "reading_comprehension_error",
+    "target_kc": "KC_DIFFERENCE_RELATION",
+    "description": "学生错误理解'少18张'关系。",
+    "confidence": 0.88,
+    "evidence": [
+      "将少理解为增加"
+    ],
+    "needs_human_review": false
+  }
+}

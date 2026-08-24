@@ -1,0 +1,170 @@
+/* 下拉刷新指示器 */
+.ptr-indicator {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  overflow: hidden;
+  transition: height 0.2s ease;
+}
+
+.ptr-text {
+  font-size: 12px;
+  color: var(--text-light);
+}
+
+.wa-progress-wrap {
+  width: 100%;
+  border: 0;
+  font: inherit;
+  text-align: left;
+  padding: 0 16px 12px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+
+.wa-progress-outer {
+  flex: 1;
+  height: 6px;
+  background: #e8e8e8;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.wa-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4dabf7, #228BE6);
+  border-radius: 3px;
+  transition: width 0.3s;
+}
+
+.wa-progress-text {
+  font-size: 13px;
+  color: #888;
+  white-space: nowrap;
+}
+
+.wa-refresh-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 16px 8px;
+}
+
+.wa-refresh-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: none;
+  border: none;
+  font-size: 13px;
+  color: var(--text-light);
+  cursor: pointer;
+  padding: 4px 8px;
+}
+
+.wa-refresh-btn:disabled {
+  opacity: 0.5;
+}
+
+.wa-total-count {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.header-count {
+  font-size: 14px;
+  color: var(--text-light);
+  font-weight: 500;
+}
+
+.wrong-item {
+  width: 100%;
+  text-align: left;
+  font: inherit;
+  padding: 18px 18px 16px;
+  margin-bottom: 12px;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+}
+
+.wrong-item:active {
+  transform: scale(0.98);
+  background: var(--primary-bg);
+}
+
+.wrong-topic {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-dark);
+  line-height: 1.5;
+  margin-bottom: 12px;
+}
+
+.wrong-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.wrong-tag {
+  font-size: 12px;
+  padding: 3px 10px;
+  border-radius: 12px;
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.wrong-date {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.wrong-action {
+  margin-left: auto;
+  font-size: 13px;
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.wa-review-tip {
+  margin-top: 16px;
+  padding: 12px;
+  background: #fff8e1;
+  border-radius: 10px;
+  border: 1px solid #ffe082;
+  font-size: 13px;
+  color: #795548;
+  text-align: center;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 上滑加载更多 */
+.wa-load-more {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 20px 0;
+  color: var(--text-light);
+  font-size: 13px;
+}
+
+.wa-load-done {
+  text-align: center;
+  padding: 16px 0;
+  color: var(--text-lighter);
+  font-size: 12px;
+}

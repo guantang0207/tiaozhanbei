@@ -1,0 +1,32 @@
+{
+  "case_id": "math_g005",
+  "question": {
+    "text": "一本书120页，小红第一天看35页，第二天看28页，还剩多少页？",
+    "standard_answer": "57页",
+    "standard_solution": [
+      "35+28=63",
+      "120-63=57"
+    ],
+    "knowledge_points": [
+      "KC_CONDITION_EXTRACTION",
+      "KC_MULTI_STEP_WORD_PROBLEM"
+    ]
+  },
+  "student_response": {
+    "answer": "85页",
+    "steps": [
+      "120-35=85"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "condition_omission",
+    "target_kc": "KC_CONDITION_EXTRACTION",
+    "description": "学生遗漏第二天阅读页数这一必要条件。",
+    "confidence": 0.91,
+    "evidence": [
+      "只使用第一天数据"
+    ],
+    "needs_human_review": false
+  }
+}

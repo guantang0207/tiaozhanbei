@@ -1,0 +1,318 @@
+.cp-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f5f7fa;
+  padding-bottom: 80px;
+}
+
+.cp-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.cp-back {
+  background: none;
+  border: none;
+  color: #228BE6;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cp-nav-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.cp-content {
+  padding: 16px 16px 0;
+}
+
+.cp-course-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0 0 20px;
+}
+
+.cp-stages {
+  display: flex;
+  flex-direction: column;
+}
+
+.cp-stage {
+  display: flex;
+  gap: 16px;
+}
+
+/* 时间线 */
+.cp-timeline {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 32px;
+  flex-shrink: 0;
+}
+
+.cp-timeline-dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #228BE6, #1c7ed6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.cp-dot-num {
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.cp-timeline-line {
+  width: 2px;
+  height: 100%;
+  min-height: 40px;
+  background: #e0e0e0;
+  margin: 8px 0;
+}
+
+/* 阶段卡片 */
+.cp-stage-card {
+  flex: 1;
+  margin-bottom: 24px;
+}
+
+.cp-stage-header {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+}
+
+.cp-stage-week {
+  background: var(--primary-bg);
+  color: var(--primary);
+  padding: 4px 12px;
+  border-radius: 12px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.cp-stage-title {
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.cp-stage-body {
+  background: #fff;
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid #eee;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+}
+
+.cp-stage-row {
+  margin-bottom: 10px;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.cp-stage-row:last-child {
+  margin-bottom: 0;
+}
+
+.cp-stage-label {
+  font-size: 13px;
+  color: #888;
+  flex-shrink: 0;
+  min-width: 48px;
+}
+
+.cp-stage-value {
+  font-size: 14px;
+  color: #333;
+}
+
+.cp-point-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.cp-point-tag {
+  background: var(--primary-bg);
+  color: var(--primary);
+  padding: 2px 10px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+/* 底部说明 */
+.cp-footer {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  padding: 14px 16px;
+  padding-bottom: max(14px, env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #eee;
+  text-align: center;
+  font-size: 13px;
+  color: #999;
+  z-index: 50;
+}
+
+/* 掌握度条 */
+.cp-mastery-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 20px;
+  padding: 12px 14px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+}
+
+.cp-mastery-label {
+  font-size: 13px;
+  color: #888;
+  flex-shrink: 0;
+}
+
+.cp-mastery-track {
+  flex: 1;
+  height: 8px;
+  background: #f0f0f0;
+  border-radius: 4px;
+  overflow: hidden;
+}
+
+.cp-mastery-fill {
+  height: 100%;
+  background: linear-gradient(90deg, #4dabf7, #228BE6);
+  border-radius: 4px;
+  transition: width 0.3s ease;
+}
+
+.cp-mastery-val {
+  font-size: 14px;
+  font-weight: 700;
+  color: #228BE6;
+  flex-shrink: 0;
+}
+
+/* 阶段状态 */
+.cp-timeline-dot.done {
+  background: linear-gradient(135deg, #12b886, #099268);
+}
+
+.cp-timeline-dot.pending {
+  background: #d0dce8;
+}
+
+.cp-timeline-line.done {
+  background: #12b886;
+}
+
+.cp-stage-card.done {
+  opacity: 0.7;
+}
+
+.cp-stage-card.doing {
+  border-left: 3px solid #228BE6;
+}
+
+.cp-stage-badge {
+  font-size: 11px;
+  padding: 2px 8px;
+  border-radius: 8px;
+  font-weight: 600;
+  margin-left: auto;
+}
+
+.cp-stage-badge.done {
+  background: #e6f9ee;
+  color: #12b886;
+}
+
+.cp-stage-badge.doing {
+  background: var(--primary-bg);
+  color: var(--primary);
+}
+
+/* 阶段进度条 */
+.cp-stage-progress {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+}
+
+.cp-stage-progress-track {
+  flex: 1;
+  height: 6px;
+  background: #f0f0f0;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.cp-stage-progress-fill {
+  height: 100%;
+  background: #228BE6;
+  border-radius: 3px;
+}
+
+.cp-stage-progress-text {
+  font-size: 12px;
+  color: #228BE6;
+  font-weight: 600;
+  flex-shrink: 0;
+}
+
+/* 骨架屏 */
+.cp-skeleton {
+  padding: 16px;
+}
+
+.cp-skeleton-line {
+  height: 24px;
+  width: 50%;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: cpShimmer 1.5s infinite;
+  margin-bottom: 20px;
+}
+
+.cp-skeleton-card {
+  height: 100px;
+  border-radius: 12px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: cpShimmer 1.5s infinite;
+  margin-bottom: 24px;
+}
+
+@keyframes cpShimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

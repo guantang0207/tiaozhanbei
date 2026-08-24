@@ -1,0 +1,134 @@
+# 教学决策规则引擎配置
+# 修改本文件即可调整规则行为，无需改动代码
+
+# ============================================================
+# KC 选择规则
+# ============================================================
+
+[kc_selection]
+# 优先级列表（按顺序尝试）
+# weak_kc: 诊断出的薄弱知识点（优先）
+# original_kc: 原题知识点（回退）
+priority = ["weak_kc", "original_kc"]
+
+# 证据不足时的回退策略
+# "original_kc": 回退到原题 KC（诊断不可信）
+# "first_weak_kc_or_original": 优先薄弱 KC，否则原题 KC
+fallback_on_insufficient_evidence = "original_kc"
+
+# ============================================================
+# 难度调整规则（按错误类型）
+# ============================================================
+# 每维取值：-1 降低 / 0 保持 / +1 提高
+# 维度：concept, calculation, reading_load, reasoning_steps, distractors
+
+# concept_misunderstanding — 概念误解
+# 策略：保持概念难度（需要巩固），降低其他负担让学生专注概念
+[difficulty_adjustment.concept_misunderstanding]
+concept = 0
+calculation = -1
+reading_load = -1
+reasoning_steps = 0
+distractors = -1
+
+# strategy_selection_error — 策略选择错误
+# 策略：保持概念难度，降低计算复杂度（专注策略选择）
+[difficulty_adjustment.strategy_selection_error]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = 0
+distractors = 0
+
+# procedure_error — 程序性错误
+# 策略：保持概念，降低计算和推理步骤
+[difficulty_adjustment.procedure_error]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = -1
+distractors = 0
+
+# calculation_error — 计算错误
+# 策略：保持知识难度，只降低数字复杂度
+[difficulty_adjustment.calculation_error]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = 0
+distractors = 0
+
+# condition_omission — 条件遗漏
+# 策略：降低阅读负担和干扰，让学生更容易识别条件
+[difficulty_adjustment.condition_omission]
+concept = 0
+calculation = 0
+reading_load = -1
+reasoning_steps = 0
+distractors = -1
+
+# representation_error — 表征错误（如单位转换）
+# 策略：降低计算负担，专注表征
+[difficulty_adjustment.representation_error]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = 0
+distractors = 0
+
+# reading_comprehension_error — 阅读理解错误
+# 策略：降低阅读负担和干扰
+[difficulty_adjustment.reading_comprehension_error]
+concept = 0
+calculation = -1
+reading_load = -1
+reasoning_steps = 0
+distractors = -1
+
+# careless_error — 粗心错误
+# 策略：降低计算复杂度（减少计算量让粗心更难发生）
+[difficulty_adjustment.careless_error]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = 0
+distractors = 0
+
+# knowledge_transfer_failure — 知识迁移失败
+# 策略：保持干扰以训练迁移，降低计算
+[difficulty_adjustment.knowledge_transfer_failure]
+concept = 0
+calculation = -1
+reading_load = 0
+reasoning_steps = 0
+distractors = 0
+
+# insufficient_evidence — 证据不足
+# 策略：全面降低，巩固基础
+[difficulty_adjustment.insufficient_evidence]
+concept = -1
+calculation = -1
+reading_load = -1
+reasoning_steps = -1
+distractors = -1
+
+# ============================================================
+# 数字范围配置（按难度等级）
+# ============================================================
+
+[number_range_by_difficulty]
+level_1 = [1, 10]
+level_2 = [1, 20]
+level_3 = [1, 100]
+level_4 = [1, 1000]
+level_5 = [1, 10000]
+
+# ============================================================
+# 难度调整对数字范围的缩放系数
+# ============================================================
+
+[difficulty_scaling]
+# calculation = -1 时，范围缩小到 50%
+calculation_decrease = 0.5
+# calculation = +1 时，范围扩大到 200%
+calculation_increase = 2.0

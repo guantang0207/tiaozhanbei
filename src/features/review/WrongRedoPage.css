@@ -1,0 +1,272 @@
+.wr-body {
+  padding: 16px;
+  padding-bottom: 110px;
+}
+
+.wr-tags {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.wr-tag {
+  background: #e8f4fd;
+  color: #228BE6;
+  padding: 3px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 500;
+}
+
+.wr-date {
+  background: #f5f5f5;
+  color: #888;
+  padding: 3px 12px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+
+.wr-question {
+  font-size: 16px;
+  line-height: 1.7;
+  color: #1a1a2e;
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.wr-hint-box {
+  margin-top: 14px;
+  padding: 12px;
+  background: #fff8e1;
+  border-radius: 10px;
+  border: 1px solid #ffe082;
+  font-size: 13px;
+  color: #795548;
+  line-height: 1.6;
+}
+
+/* 解析弹层 */
+.wr-result-sheet {
+  margin-top: 16px;
+  padding: 16px;
+  background: #fff;
+  border-radius: 14px;
+  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
+}
+
+.wr-result-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 8px;
+}
+
+.wr-badge {
+  padding: 4px 12px;
+  border-radius: 10px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.wr-badge-correct {
+  background: #e6f9ee;
+  color: #12b886;
+}
+
+.wr-badge-wrong {
+  background: #fff0f0;
+  color: #e03131;
+}
+
+.wr-prof-text {
+  font-size: 13px;
+  color: #228BE6;
+  font-weight: 500;
+}
+
+.wr-answer-line,
+.wr-explanation-line {
+  font-size: 14px;
+  line-height: 1.6;
+  color: #444;
+  margin: 8px 0;
+}
+
+.wr-status-text {
+  font-size: 13px;
+  font-weight: 500;
+  margin: 4px 0 8px;
+}
+
+.wr-status-green {
+  color: #12b886;
+}
+
+.wr-status-red {
+  color: #e03131;
+}
+
+.wr-action-btns {
+  display: flex;
+  gap: 10px;
+  margin-top: 14px;
+}
+
+.wr-btn-next {
+  flex: 1;
+  padding: 12px;
+  background: #fff;
+  border: 1.5px solid #228BE6;
+  color: #228BE6;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wr-btn-variant {
+  flex: 1;
+  padding: 12px;
+  background: linear-gradient(135deg, #228BE6, #1c7ed6);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* 底部操作栏 */
+.wr-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #eee;
+  display: flex;
+  gap: 8px;
+  z-index: 50;
+}
+
+.wr-hint-btn {
+  flex: 1;
+  padding: 12px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #666;
+  cursor: pointer;
+}
+
+.wr-submit-btn {
+  flex: 1.5;
+  padding: 12px;
+  background: linear-gradient(135deg, #228BE6, #1c7ed6);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.wr-look-btn {
+  flex: 1;
+  padding: 12px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  font-size: 15px;
+  color: #e03131;
+  cursor: pointer;
+}
+
+/* 旧版样式兼容 */
+.redo-meta {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+.redo-tag {
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 14px;
+  background: var(--primary-bg);
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.redo-date {
+  font-size: 13px;
+  color: var(--text-light);
+}
+
+.redo-actions {
+  gap: 10px;
+}
+
+.redo-actions .btn {
+  height: 48px;
+  font-size: 15px;
+}
+
+/* 填空题样式 */
+.wr-fill-area {
+  margin-top: 8px;
+}
+
+.wr-fill-input {
+  width: 100%;
+  padding: 14px;
+  border: 2px solid #eee;
+  border-radius: 12px;
+  font-size: 15px;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 0.15s;
+}
+
+.wr-fill-input:focus {
+  border-color: #228BE6;
+}
+
+.wr-fill-result {
+  padding: 14px;
+  background: #fff;
+  border-radius: 12px;
+  border: 1px solid #eee;
+  font-size: 14px;
+  line-height: 1.8;
+}
+
+.wr-fill-label {
+  color: #888;
+  font-size: 13px;
+}
+
+.wr-fill-correct {
+  color: #12b886;
+  font-weight: 600;
+}
+
+.wr-fill-wrong {
+  color: #e03131;
+  font-weight: 600;
+}
+
+.wr-type-badge {
+  background: #fff8e1;
+  color: #f59e0b;
+  padding: 3px 10px;
+  border-radius: 10px;
+  font-size: 11px;
+  font-weight: 600;
+}

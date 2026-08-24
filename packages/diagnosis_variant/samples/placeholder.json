@@ -1,0 +1,14 @@
+{
+  "problem_id": "math_g3_placeholder_001",
+  "problem_text": "小明有 12 个苹果，分给 3 个小朋友，每人分几个？",
+  "standard_answer": "4 个",
+  "standard_solution": "第一步：识别这是平均分问题。\n第二步：用除法计算 12 ÷ 3。\n第三步：得出结果 4。\n答：每人分 4 个。",
+  "knowledge_concepts": ["KC_MATH_G3_DIVISION_BASIC", "KC_MATH_G3_WORD_PROBLEM"],
+  "difficulty": 2,
+  "student_answer": "9 个",
+  "student_solution_steps": [
+    "读题，知道有 12 个苹果和 3 个小朋友",
+    "用减法计算：12 - 3 = 9",
+    "答：每人分 9 个"
+  ]
+}

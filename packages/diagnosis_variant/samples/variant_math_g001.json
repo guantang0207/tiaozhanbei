@@ -1,0 +1,9 @@
+{
+  "problem": "学校买来72本练习册，每个班分9本，可以分给几个班？",
+  "answer": "8个班",
+  "solution": "求72里面有几个9，72 ÷ 9 = 8，所以可以分给8个班",
+  "knowledge_points": ["KC_DIVISION_AS_GROUPING"],
+  "difficulty": 2,
+  "target_kc": "KC_DIVISION_AS_GROUPING",
+  "training_focus": "巩固包含除（分组）的概念，强化识别求份数问题"
+}

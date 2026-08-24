@@ -1,0 +1,31 @@
+{
+  "case_id": "math_g004",
+  "question": {
+    "text": "商店上午卖出36盒彩笔，下午卖出27盒，一共卖出多少盒？",
+    "standard_answer": "63盒",
+    "standard_solution": [
+      "36+27=63"
+    ],
+    "knowledge_points": [
+      "KC_ADD_SUB_WORD_PROBLEM"
+    ]
+  },
+  "student_response": {
+    "answer": "53盒",
+    "steps": [
+      "36+27=53"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "calculation_error",
+    "target_kc": "KC_ADD_SUB_WORD_PROBLEM",
+    "description": "学生选择正确运算方法，但加法计算错误。",
+    "confidence": 0.96,
+    "evidence": [
+      "列式正确",
+      "计算结果错误"
+    ],
+    "needs_human_review": false
+  }
+}

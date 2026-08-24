@@ -1,0 +1,32 @@
+# 挑战杯 (tiaozhanbei) 配置文件
+# 该文件不应包含任何敏感信息（如 API Key）
+# API Key 应通过环境变量设置
+
+[llm]
+# API Key 所在的环境变量名
+# 千问 DashScope 使用 DASHSCOPE_API_KEY
+api_key_env = "DASHSCOPE_API_KEY"
+
+# OpenAI 兼容 API base URL
+# 千问 DashScope 兼容端点
+base_url = "https://dashscope.aliyuncs.com/compatible-mode/v1"
+
+# 默认使用的 LLM 模型
+# 可选：qwen-plus (平衡), qwen-max (最强), qwen-turbo (最快)
+default_model = "qwen-plus"
+
+# 裁决 Agent 使用的模型（不指定则用 default_model）
+# 如需为裁决使用更强的模型，可取消注释：
+# verdict_model = "qwen-max"
+
+[temperature]
+# 各 Agent 的采样温度
+# 0.0 = 确定性输出（适合严格任务）
+# 0.3 = 允许一定多样性（适合生成候选假设）
+alignment = 0.0
+hypothesis = 0.3
+verdict = 0.0
+
+[retry]
+# LLM 输出校验失败时的最大重试次数
+max_retries = 2

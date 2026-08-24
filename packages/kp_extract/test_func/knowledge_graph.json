@@ -1,0 +1,582 @@
+{
+  "nodes": [
+    {
+      "id": "KP-0001",
+      "title": "函数的严格数学定义",
+      "content": "设非空数集 $D \\subseteq \\mathbf{R}$，映射 $f: D \\to \\mathbf{R}$ 称为定义在 $D$ 上的函数，记作 $y = f(x),\\ x \\in D$；其中 $x$ 为自变量，$y$ 为因变量，$D$ 为定义域（记作 $D_f$），全体函数值的集合 $\\{y \\mid y = f(x),\\ x \\in D\\}$ 称为值域（记作 $R_f$）。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0
+      ]
+    },
+    {
+      "id": "KP-0002",
+      "title": "单值函数与多值函数的区分标准",
+      "content": "函数定义要求对每个 $x \\in D$，对应的函数值 $y$ 总是唯一的，满足此条件的函数称为单值函数；若按某一对应法则，每个 $x \\in D$ 对应一个确定但不唯一的 $y$ 值，则该法则确定的是多值函数；多值函数可分解为若干个单值分支，每个分支均为单值函数。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0
+      ]
+    },
+    {
+      "id": "KP-0003",
+      "title": "圆方程作为多值函数的典型示例及其单值分支分解",
+      "content": "关系式 $x^2 + y^2 = R^2$ 在区间 $[-R, R]$ 上确定了一个以 $x$ 为自变量、$y$ 为因变量的多值函数：当 $x = \\pm R$ 时函数值唯一，当 $x \\in (-R, R)$ 时对应两个 $y$ 值；其两个单值分支分别为 $y = \\sqrt{R^2 - x^2}$ 和 $y = -\\sqrt{R^2 - x^2}$，定义域均为 $[-R, R]$。",
+      "type": "example",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0
+      ]
+    },
+    {
+      "id": "KP-0004",
+      "title": "默认函数类型约定",
+      "content": "在未特别说明的情况下，所讨论的函数均指单值函数。",
+      "type": "other",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0
+      ]
+    },
+    {
+      "id": "KP-0005",
+      "title": "函数定义域的求解方法（分式不等式情形）",
+      "content": "对于含参数的分式不等式，需结合变量约束条件（如y ≥ 4）转化为关于x的分式不等式，并通过符号分析法（分子分母同号或异号）分情况讨论：当分式≥0时，等价于（分子≥0且分母>0）或（分子≤0且分母<0），再分别求解各不等式组的交集，最终合并所有有效区间得到定义域。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "KP-0006",
+      "title": "指数型函数参数的确定方法",
+      "content": "对于形如 $f(x) = a + b \\cdot c^x$ 的指数型函数，若已知其在三个互异自变量处的函数值，可建立关于参数 $a, b, c$ 的三元非线性方程组；通过代入消元法求解后，需依据指数函数底数 $c$ 的定义域要求（$c > 0$ 且 $c \\ne 1$）剔除负值解，从而唯一确定参数。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "KP-0007",
+      "title": "函数图形的集合定义",
+      "content": "函数 $y = f(x)$（定义域为 $D$）的图形是指平面直角坐标系中所有满足 $y = f(x)$ 且 $x \\in D$ 的点 $M(x, y)$ 构成的集合，即 $\\{M(x, y) \\mid y = f(x),\\, x \\in D\\}$，该定义严格将函数图形刻画为点集，体现其作为函数解析表达的几何实现。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "KP-0008",
+      "title": "函数相等的判定标准",
+      "content": "两个函数相同当且仅当它们的定义域和对应法则分别相同；即若函数 f 和 g 相同，则必须满足 D(f) = D(g)，且对每个 x ∈ D(f)，都有 f(x) = g(x)；自变量与因变量所用字母符号不影响函数同一性。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0009",
+      "title": "函数定义域的确定原则",
+      "content": "定义域是函数的重要组成部分；若函数具有几何或物理等实际意义，则定义域依实际意义确定；若函数仅由解析式给出且无额外说明，则其定义域为使该解析式有意义的所有自变量取值的集合。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0010",
+      "title": "定义域与对应法则共同决定函数",
+      "content": "定义域和对应法则是构成函数的两大要素；一旦定义域和对应法则给定，函数的值域即被唯一确定。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0011",
+      "title": "由解析式求定义域的方法",
+      "content": "对于仅以解析式给出的函数，其定义域通过求解使解析式有意义的自变量取值范围得到，通常转化为解不等式（组），如分式要求分母非零、偶次根式要求被开方式非负、对数要求真数大于0等。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0012",
+      "title": "由值域反推定义域的方法",
+      "content": "已知函数的值域时，可通过将函数关系式变形为关于自变量的方程或不等式，结合值域条件分段讨论并求解，从而确定原函数的定义域。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0013",
+      "title": "符号函数的定义与性质",
+      "content": "符号函数 sgn x 是一个分段函数，定义为：当 x > 0 时取值 1，x = 0 时取值 0，x < 0 时取值 −1；其定义域为全体实数 (−∞, +∞)，值域为有限集合 {−1, 0, 1}；对任意实数 x，恒有恒等式 x = sgn x · |x| 成立。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        6,
+        7
+      ]
+    },
+    {
+      "id": "KP-0014",
+      "title": "函数图形的单值性几何特征",
+      "content": "函数 y = f(x) 的图形具有单值性：任何一条平行于 y 轴的直线与该图形至多相交于一点；这一性质是函数单值性在直角坐标系中的几何表现，也是判别一个图形是否为函数图像的充要条件。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        3
+      ]
+    },
+    {
+      "id": "KP-0015",
+      "title": "函数的三种基本表示法",
+      "content": "函数可通过公式法（解析法）、表格法和图示法三种方式表示；其中公式法适用于精确表达对应关系，表格法适用于离散数据或实验观测值，图示法则通过平面曲线直观展现变量间的依赖关系。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        3
+      ]
+    },
+    {
+      "id": "KP-0016",
+      "title": "图示法的定义与应用价值",
+      "content": "图示法是以函数图形为载体的表示方法，具有直观性强的特点，常用于描述随时间变化的物理量（如心电图中电压 U 随时间 t 的变化），在高等数学研究中虽非主要形式，但可辅助理解抽象概念与问题本质。",
+      "type": "application",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        3
+      ]
+    },
+    {
+      "id": "KP-0017",
+      "title": "分段函数的定义与结构特征",
+      "content": "分段函数是指在定义域内无法用单一解析式统一表达、而需将定义域划分为若干个互不相交的真子集，并在每个子集上分别给出不同解析式的函数；其整体仍满足函数的单值性要求，即对定义域中每个自变量值，有且仅有一个函数值与之对应。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        3,
+        4
+      ]
+    },
+    {
+      "id": "KP-0018",
+      "title": "绝对值函数作为典型分段函数",
+      "content": "绝对值函数 $y = |x|$ 是一个典型的分段函数，定义为：当 $x \\geq 0$ 时，$y = x$；当 $x < 0$ 时，$y = -x$；其定义域为全体实数 $(-\\infty, +\\infty)$，值域为非负实数 $[0, +\\infty)$。",
+      "type": "example",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "KP-0019",
+      "title": "函数定义域与值域的确定方法",
+      "content": "函数的定义域是使函数表达式有意义且实际给定的所有自变量取值集合；值域是所有可能函数值的集合，可通过分段解析式分别求解各段的输出范围后取并集得到。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        4
+      ]
+    },
+    {
+      "id": "KP-0020",
+      "title": "取整函数的定义",
+      "content": "取整函数 y = [x] 定义为不超过实数 x 的最大整数，即满足 [x] ≤ x < [x] + 1 的唯一整数；其定义域为全体实数 (-∞, +∞)，值域为所有整数集合 {0, ±1, ±2, …}。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        8,
+        7
+      ]
+    },
+    {
+      "id": "KP-0021",
+      "title": "狄利克雷函数的定义与性质",
+      "content": "狄利克雷函数 D(x) 是一个典型的病态函数，定义为：当 x 为有理数时 D(x) = 1，当 x 为无理数时 D(x) = 0；其定义域为全体实数 (−∞, +∞)，值域为二元集合 {0, 1}；由于有理数与无理数在实数集内均稠密（任意两个有理数之间存在无理数，任意两个无理数之间也存在有理数），该函数处处不连续、不可导、不可积（在黎曼意义下），且无法绘制其图像。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        9,
+        10
+      ]
+    },
+    {
+      "id": "KP-0022",
+      "title": "狄利克雷函数的定义域与值域",
+      "content": "狄利克雷函数的定义域为全体实数 $(-\\infty, +\\infty)$，值域为二元集合 $\\{0,1\\}$。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        10
+      ]
+    },
+    {
+      "id": "KP-0023",
+      "title": "分段函数平移变换的表示方法",
+      "content": "对分段函数 $f(x)$ 进行自变量平移得到 $f(x+1)$ 时，需将原分段定义中的自变量 $x$ 全部替换为 $x+1$，并同步调整各分段对应的区间：即将原区间约束条件中的 $x$ 替换为 $x+1$ 后解出关于 $x$ 的新区间。",
+      "type": "method",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        10
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "KP-0021",
+      "target": "KP-0022",
+      "weight": 0.8238,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0011",
+      "weight": 0.819,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0011",
+      "target": "KP-0012",
+      "weight": 0.8085,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0011",
+      "target": "KP-0019",
+      "weight": 0.8024,
+      "relation_type": "related"
+    },
+    {
+      "source": "KP-0012",
+      "target": "KP-0019",
+      "weight": 0.8012,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0019",
+      "weight": 0.7969,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0007",
+      "target": "KP-0014",
+      "weight": 0.7683,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0010",
+      "target": "KP-0019",
+      "weight": 0.752,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0004",
+      "weight": 0.7519,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0009",
+      "weight": 0.7482,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0007",
+      "weight": 0.7464,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0019",
+      "weight": 0.736,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0010",
+      "weight": 0.7346,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0010",
+      "weight": 0.7208,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0010",
+      "weight": 0.7203,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0018",
+      "target": "KP-0019",
+      "weight": 0.7197,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0005",
+      "target": "KP-0012",
+      "weight": 0.7129,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0014",
+      "weight": 0.7122,
+      "relation_type": "cause_effect"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0003",
+      "weight": 0.7111,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0017",
+      "target": "KP-0019",
+      "weight": 0.7107,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0017",
+      "weight": 0.7098,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0005",
+      "target": "KP-0011",
+      "weight": 0.7076,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0012",
+      "weight": 0.7036,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0015",
+      "target": "KP-0016",
+      "weight": 0.7006,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0012",
+      "weight": 0.6974,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0008",
+      "target": "KP-0010",
+      "weight": 0.6957,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0012",
+      "target": "KP-0023",
+      "weight": 0.6937,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0011",
+      "weight": 0.6915,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0010",
+      "target": "KP-0011",
+      "weight": 0.6915,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0010",
+      "target": "KP-0012",
+      "weight": 0.6907,
+      "relation_type": "cause_effect"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0022",
+      "weight": 0.6888,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0013",
+      "target": "KP-0018",
+      "weight": 0.6862,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0018",
+      "target": "KP-0022",
+      "weight": 0.6773,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0012",
+      "weight": 0.6768,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0002",
+      "weight": 0.676,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0018",
+      "weight": 0.6712,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0019",
+      "target": "KP-0022",
+      "weight": 0.6699,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0022",
+      "weight": 0.6696,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0019",
+      "weight": 0.6688,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0012",
+      "target": "KP-0018",
+      "weight": 0.6671,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0003",
+      "weight": 0.6581,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0008",
+      "weight": 0.6562,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0004",
+      "target": "KP-0014",
+      "weight": 0.6561,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0018",
+      "weight": 0.6555,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0011",
+      "target": "KP-0017",
+      "weight": 0.6524,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0007",
+      "target": "KP-0009",
+      "weight": 0.6514,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0019",
+      "weight": 0.6488,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0021",
+      "weight": 0.644,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0014",
+      "weight": 0.6424,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0004",
+      "target": "KP-0017",
+      "weight": 0.6386,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0013",
+      "target": "KP-0020",
+      "weight": 0.6304,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0004",
+      "weight": 0.4,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0008",
+      "target": "KP-0009",
+      "weight": 0.4,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0014",
+      "target": "KP-0015",
+      "weight": 0.4,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0016",
+      "target": "KP-0017",
+      "weight": 0.4,
+      "relation_type": "application"
+    },
+    {
+      "source": "KP-0017",
+      "target": "KP-0018",
+      "weight": 0.4,
+      "relation_type": "example_of"
+    },
+    {
+      "source": "KP-0022",
+      "target": "KP-0023",
+      "weight": 0.4,
+      "relation_type": "related"
+    }
+  ]
+}

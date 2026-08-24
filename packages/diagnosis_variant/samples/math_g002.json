@@ -1,0 +1,31 @@
+{
+  "case_id": "math_g002",
+  "question": {
+    "text": "一盒彩笔有8支，小明买了5盒，一共有多少支？",
+    "standard_answer": "40支",
+    "standard_solution": [
+      "5盒表示5个8支",
+      "5 × 8 = 40"
+    ],
+    "knowledge_points": [
+      "KC_EQUAL_GROUPS"
+    ]
+  },
+  "student_response": {
+    "answer": "13支",
+    "steps": [
+      "5 + 8 = 13"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "concept_misunderstanding",
+    "target_kc": "KC_EQUAL_GROUPS",
+    "description": "学生没有理解多个相同数量组合应使用乘法。",
+    "confidence": 0.9,
+    "evidence": [
+      "直接将盒数和每盒数量相加"
+    ],
+    "needs_human_review": false
+  }
+}

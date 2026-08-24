@@ -1,0 +1,101 @@
+/* ===== 智学·刷题 设计系统 ===== */
+:root {
+  --primary: #228be6;
+  --primary-light: #4dabf7;
+  --primary-dark: #1c7ed6;
+  --primary-bg: #f0f7ff;
+
+  --text-dark: #0b2b4a;
+  --text-mid: #3d5a73;
+  --text-light: #7a8fa6;
+
+  --border-light: #e8edf3;
+  --bg-page: #f8faff;
+  --white: #ffffff;
+
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --error: #ef4444;
+
+  --shadow-sm: 0 2px 12px rgba(34, 139, 230, 0.12);
+  --shadow-md: 0 8px 30px rgba(34, 139, 230, 0.20);
+
+  --radius-lg: 20px;
+  --radius-md: 14px;
+  --radius-sm: 10px;
+
+  --safe-bottom: env(safe-area-inset-bottom, 16px);
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  height: 100%;
+  font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Helvetica Neue", Arial, sans-serif;
+  background: #e8edf3;
+  color: var(--text-dark);
+  overflow-x: hidden;
+}
+
+#root {
+  position: relative;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: var(--white);
+  box-shadow: 0 0 40px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+button {
+  font-family: inherit;
+  cursor: pointer;
+  border: none;
+  outline: none;
+}
+
+a {
+  text-decoration: none;
+  color: inherit;
+}
+
+/* ===== 通用工具类 ===== */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.text-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* ===== 滚动条隐藏 ===== */
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* ===== 手机框模拟（桌面端） ===== */
+@media (min-width: 768px) {
+  #root {
+    border-radius: 24px;
+    margin-top: 20px;
+    max-height: calc(100vh - 40px);
+    overflow-y: hidden;
+  }
+}

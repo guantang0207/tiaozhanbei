@@ -1,0 +1,28 @@
+{
+  "case_id": "math_g008",
+  "question": {
+    "text": "一共有72个气球，每8个装一袋，可以装几袋？",
+    "standard_answer": "9袋",
+    "standard_solution": [
+      "72÷8=9"
+    ],
+    "knowledge_points": [
+      "KC_DIVISION_AS_GROUPING"
+    ]
+  },
+  "student_response": {
+    "answer": "8袋",
+    "steps": []
+  },
+  "gold_annotation": {
+    "first_error_step": null,
+    "primary_error_type": "insufficient_evidence",
+    "target_kc": null,
+    "description": "只有最终答案，没有解题过程，无法确定具体错误原因。",
+    "confidence": 0.35,
+    "evidence": [
+      "缺少学生步骤"
+    ],
+    "needs_human_review": true
+  }
+}

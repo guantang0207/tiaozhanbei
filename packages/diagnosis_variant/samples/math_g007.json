@@ -1,0 +1,30 @@
+{
+  "case_id": "math_g007",
+  "question": {
+    "text": "25个苹果平均分给5个人，每人几个？",
+    "standard_answer": "5个",
+    "standard_solution": [
+      "25÷5=5"
+    ],
+    "knowledge_points": [
+      "KC_DIVISION_AS_SHARING"
+    ]
+  },
+  "student_response": {
+    "answer": "4个",
+    "steps": [
+      "25÷5=4"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "careless_error",
+    "target_kc": "KC_DIVISION_AS_SHARING",
+    "description": "方法正确但计算结果错误。",
+    "confidence": 0.7,
+    "evidence": [
+      "运算符号和方法均正确"
+    ],
+    "needs_human_review": true
+  }
+}

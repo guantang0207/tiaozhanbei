@@ -1,0 +1,33 @@
+{
+  "case_id": "math_g001",
+  "question": {
+    "text": "学校买来96本练习册，每个班分12本，可以分给几个班？",
+    "standard_answer": "8个班",
+    "standard_solution": [
+      "求96里面有几个12",
+      "96 ÷ 12 = 8",
+      "所以可以分给8个班"
+    ],
+    "knowledge_points": [
+      "KC_DIVISION_AS_GROUPING"
+    ]
+  },
+  "student_response": {
+    "answer": "84个班",
+    "steps": [
+      "96 - 12 = 84"
+    ]
+  },
+  "gold_annotation": {
+    "first_error_step": 0,
+    "primary_error_type": "strategy_selection_error",
+    "target_kc": "KC_DIVISION_AS_GROUPING",
+    "description": "学生未识别平均分组关系，将求份数问题错误理解为求剩余数量。",
+    "confidence": 0.92,
+    "evidence": [
+      "学生选择减法",
+      "结果84表示剩余量而不是班级数量"
+    ],
+    "needs_human_review": false
+  }
+}

@@ -1,0 +1,480 @@
+{
+  "associations": [
+    {
+      "knowledge_point_id": "KP-0001",
+      "chunk_id": 0,
+      "page_start": 1,
+      "page_end": 2,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0002",
+      "chunk_id": 0,
+      "page_start": 1,
+      "page_end": 2,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0003",
+      "chunk_id": 0,
+      "page_start": 1,
+      "page_end": 2,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0004",
+      "chunk_id": 0,
+      "page_start": 1,
+      "page_end": 2,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0005",
+      "chunk_id": 2,
+      "page_start": 4,
+      "page_end": 5,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0006",
+      "chunk_id": 2,
+      "page_start": 4,
+      "page_end": 5,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0007",
+      "chunk_id": 2,
+      "page_start": 4,
+      "page_end": 5,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0008",
+      "chunk_id": 1,
+      "page_start": 3,
+      "page_end": 4,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0009",
+      "chunk_id": 1,
+      "page_start": 3,
+      "page_end": 4,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0010",
+      "chunk_id": 1,
+      "page_start": 3,
+      "page_end": 4,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0011",
+      "chunk_id": 1,
+      "page_start": 3,
+      "page_end": 4,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0012",
+      "chunk_id": 1,
+      "page_start": 3,
+      "page_end": 4,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0013",
+      "chunk_id": 6,
+      "page_start": 7,
+      "page_end": 8,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0013",
+      "chunk_id": 7,
+      "page_start": 8,
+      "page_end": 8,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0014",
+      "chunk_id": 3,
+      "page_start": 5,
+      "page_end": 6,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0015",
+      "chunk_id": 3,
+      "page_start": 5,
+      "page_end": 6,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0016",
+      "chunk_id": 3,
+      "page_start": 5,
+      "page_end": 6,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0017",
+      "chunk_id": 3,
+      "page_start": 5,
+      "page_end": 6,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0017",
+      "chunk_id": 4,
+      "page_start": 7,
+      "page_end": 7,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0018",
+      "chunk_id": 4,
+      "page_start": 7,
+      "page_end": 7,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0019",
+      "chunk_id": 4,
+      "page_start": 7,
+      "page_end": 7,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0020",
+      "chunk_id": 8,
+      "page_start": 8,
+      "page_end": 8,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0020",
+      "chunk_id": 7,
+      "page_start": 8,
+      "page_end": 8,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0021",
+      "chunk_id": 9,
+      "page_start": 8,
+      "page_end": 8,
+      "content_type": "definition"
+    },
+    {
+      "knowledge_point_id": "KP-0021",
+      "chunk_id": 10,
+      "page_start": 9,
+      "page_end": 9,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0022",
+      "chunk_id": 10,
+      "page_start": 9,
+      "page_end": 9,
+      "content_type": "example"
+    },
+    {
+      "knowledge_point_id": "KP-0023",
+      "chunk_id": 10,
+      "page_start": 9,
+      "page_end": 9,
+      "content_type": "example"
+    }
+  ],
+  "edges": [
+    {
+      "source_kp_id": "KP-0021",
+      "target_kp_id": "KP-0022",
+      "relation_type": "part_of"
+    },
+    {
+      "source_kp_id": "KP-0009",
+      "target_kp_id": "KP-0011",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0011",
+      "target_kp_id": "KP-0012",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0011",
+      "target_kp_id": "KP-0019",
+      "relation_type": "related"
+    },
+    {
+      "source_kp_id": "KP-0012",
+      "target_kp_id": "KP-0019",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0009",
+      "target_kp_id": "KP-0019",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0007",
+      "target_kp_id": "KP-0014",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0010",
+      "target_kp_id": "KP-0019",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0004",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0009",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0007",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0019",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0009",
+      "target_kp_id": "KP-0010",
+      "relation_type": "part_of"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0010",
+      "relation_type": "part_of"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0010",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0018",
+      "target_kp_id": "KP-0019",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0005",
+      "target_kp_id": "KP-0012",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0014",
+      "relation_type": "cause_effect"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0003",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0017",
+      "target_kp_id": "KP-0019",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0017",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0005",
+      "target_kp_id": "KP-0011",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0009",
+      "target_kp_id": "KP-0012",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0015",
+      "target_kp_id": "KP-0016",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0012",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0008",
+      "target_kp_id": "KP-0010",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0012",
+      "target_kp_id": "KP-0023",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0011",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0010",
+      "target_kp_id": "KP-0011",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0010",
+      "target_kp_id": "KP-0012",
+      "relation_type": "cause_effect"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0022",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0013",
+      "target_kp_id": "KP-0018",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0018",
+      "target_kp_id": "KP-0022",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0003",
+      "target_kp_id": "KP-0012",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0002",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0018",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0019",
+      "target_kp_id": "KP-0022",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0009",
+      "target_kp_id": "KP-0022",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0002",
+      "target_kp_id": "KP-0019",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0012",
+      "target_kp_id": "KP-0018",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0003",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0008",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0004",
+      "target_kp_id": "KP-0014",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0003",
+      "target_kp_id": "KP-0018",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0011",
+      "target_kp_id": "KP-0017",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0007",
+      "target_kp_id": "KP-0009",
+      "relation_type": "part_of"
+    },
+    {
+      "source_kp_id": "KP-0003",
+      "target_kp_id": "KP-0019",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0001",
+      "target_kp_id": "KP-0021",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0003",
+      "target_kp_id": "KP-0014",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0004",
+      "target_kp_id": "KP-0017",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0013",
+      "target_kp_id": "KP-0020",
+      "relation_type": "comparison"
+    },
+    {
+      "source_kp_id": "KP-0003",
+      "target_kp_id": "KP-0004",
+      "relation_type": "prerequisite"
+    },
+    {
+      "source_kp_id": "KP-0008",
+      "target_kp_id": "KP-0009",
+      "relation_type": "general_specific"
+    },
+    {
+      "source_kp_id": "KP-0014",
+      "target_kp_id": "KP-0015",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0016",
+      "target_kp_id": "KP-0017",
+      "relation_type": "application"
+    },
+    {
+      "source_kp_id": "KP-0017",
+      "target_kp_id": "KP-0018",
+      "relation_type": "example_of"
+    },
+    {
+      "source_kp_id": "KP-0022",
+      "target_kp_id": "KP-0023",
+      "relation_type": "related"
+    }
+  ]
+}

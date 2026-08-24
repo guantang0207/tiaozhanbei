@@ -1,0 +1,152 @@
+# ===========================
+# Python
+# ===========================
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.egg-info/
+dist/
+build/
+.eggs/
+*.egg
+
+# ===========================
+# Virtual environments
+# ===========================
+.venv/
+venv/
+ENV/
+env/
+
+# ===========================
+# IDEs and editors
+# ===========================
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ===========================
+# Environment variables / secrets
+# ===========================
+.env
+.env.local
+.env.*
+*.key
+*.pem
+
+# ===========================
+# 模型和训练产物（大文件）
+# ===========================
+# 训练好的模型
+saves/
+models/
+checkpoints/
+
+# LoRA 适配器
+*.safetensors
+adapter_model.bin
+adapter_model.safetensors
+
+# 训练日志和状态
+trainer_log.jsonl
+trainer_state.json
+training_args.bin
+training_loss.png
+
+# ===========================
+# 数据集（大文件）
+# ===========================
+datasets/
+data/
+*.csv
+*.jsonl
+*.parquet
+*.arrow
+*.zip
+*.tar.gz
+
+# 保留小数据集示例
+!datasets/xes3g5m/metadata/
+!datasets/xes3g5m/sample_*.json
+
+# ===========================
+# 输出目录（每次运行产物）
+# ===========================
+outputs/
+results/
+logs/
+
+# 保留示例输出
+!outputs/README.md
+
+# ===========================
+# 测试和覆盖率
+# ===========================
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.nox/
+
+# ===========================
+# Jupyter Notebook
+# ===========================
+.ipynb_checkpoints/
+*.ipynb_checkpoints
+
+# ===========================
+# 临时文件
+# ===========================
+*.tmp
+*.temp
+*.bak
+*.backup
+*.log
+
+# ===========================
+# 操作系统
+# ===========================
+.DS_Store
+.DS_Store?
+._*
+.Spotlight-V100
+.Trashes
+ehthumbs.db
+Thumbs.db
+desktop.ini
+
+# ===========================
+# 特定于本项目
+# ===========================
+# 批量处理结果
+batch_results/
+validation_results.json
+
+# 测试脚本生成的临时文件
+test_*.py
+*_test.py
+
+# API 密钥和配置
+config/secrets.*
+config/*.local
+
+# ===========================
+# 保留的重要文件（取消忽略）
+# ===========================
+# 保留配置文件模板
+!config/rules.toml
+!config/*.template
+
+# 保留示例数据
+!samples/*.json
+
+# 保留 README 和文档
+!outputs/README.md
+!datasets/README.md

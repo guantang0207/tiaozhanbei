@@ -1,0 +1,161 @@
+{
+  "course": "数字电子技术基础",
+  "nodes": [
+    {
+      "kp_id": "de_num",
+      "title": "数制与码制",
+      "aliases": ["数制", "进制", "码制", "bcd", "补码", "原码", "反码"],
+      "prereqs": [],
+      "difficulty": 2,
+      "study_min": 40,
+      "q_count": 8,
+      "cognitive": "记忆",
+      "desc": "二进制/八进制/十六进制转换，原码反码补码，BCD 码等常用编码。",
+      "source_chunk_ids": ["c_num_1", "c_num_2"]
+    },
+    {
+      "kp_id": "de_bool",
+      "title": "逻辑代数基础",
+      "aliases": ["逻辑代数", "布尔", "化简", "与或非", "公理", "定理"],
+      "prereqs": ["de_num"],
+      "difficulty": 2,
+      "study_min": 50,
+      "q_count": 10,
+      "cognitive": "理解",
+      "desc": "基本逻辑运算、公理与定理、代数法化简逻辑函数。",
+      "source_chunk_ids": ["c_bool_1"]
+    },
+    {
+      "kp_id": "de_gate",
+      "title": "逻辑门电路",
+      "aliases": ["门电路", "逻辑门", "ttl", "cmos", "电平", "扇入", "扇出"],
+      "prereqs": ["de_bool"],
+      "difficulty": 3,
+      "study_min": 45,
+      "q_count": 8,
+      "cognitive": "理解",
+      "desc": "TTL 与 CMOS 门电路、高低电平、扇入扇出、传输延迟。",
+      "source_chunk_ids": ["c_gate_1"]
+    },
+    {
+      "kp_id": "de_karnaugh",
+      "title": "卡诺图化简",
+      "aliases": ["卡诺图", "圈法", "最小项", "无关项"],
+      "prereqs": ["de_bool"],
+      "difficulty": 3,
+      "study_min": 45,
+      "q_count": 10,
+      "cognitive": "应用",
+      "desc": "用卡诺图对逻辑函数进行化简，含无关项、圈法规则。",
+      "source_chunk_ids": ["c_kar_1", "c_kar_2"]
+    },
+    {
+      "kp_id": "de_comb",
+      "title": "组合逻辑电路分析",
+      "aliases": ["组合逻辑", "组合电路", "组合", "竞争冒险"],
+      "prereqs": ["de_gate", "de_bool"],
+      "difficulty": 3,
+      "study_min": 50,
+      "q_count": 10,
+      "cognitive": "应用",
+      "desc": "给定组合电路写出逻辑表达式并分析功能。",
+      "source_chunk_ids": ["c_comb_1"]
+    },
+    {
+      "kp_id": "de_comb_design",
+      "title": "组合逻辑电路设计",
+      "aliases": ["组合设计", "译码器", "编码器", "数据选择器", "加法器", "比较器", "组合逻辑设计"],
+      "prereqs": ["de_comb", "de_karnaugh"],
+      "difficulty": 4,
+      "study_min": 60,
+      "q_count": 12,
+      "cognitive": "分析",
+      "desc": "编码器/译码器/数据选择器/加法器/比较器的设计方法。",
+      "source_chunk_ids": ["c_comb_d_1", "c_comb_d_2"]
+    },
+    {
+      "kp_id": "de_ff",
+      "title": "触发器",
+      "aliases": ["触发器", "rs", "d触发器", "jk", "t触发器", "时序搞混", "锁存"],
+      "prereqs": ["de_gate"],
+      "difficulty": 3,
+      "study_min": 50,
+      "q_count": 10,
+      "cognitive": "理解",
+      "desc": "基本 RS、同步/边沿 D、JK、T 触发器的特性表与触发方式。",
+      "source_chunk_ids": ["c_ff_1"]
+    },
+    {
+      "kp_id": "de_seq",
+      "title": "时序逻辑电路分析",
+      "aliases": ["时序逻辑", "时序电路", "状态图", "状态表", "时序分析", "激励表"],
+      "prereqs": ["de_ff"],
+      "difficulty": 4,
+      "study_min": 55,
+      "q_count": 10,
+      "cognitive": "应用",
+      "desc": "时序电路的状态方程、状态表、状态图分析与时序图绘制。",
+      "source_chunk_ids": ["c_seq_1"]
+    },
+    {
+      "kp_id": "de_seq_design",
+      "title": "时序逻辑电路设计",
+      "aliases": ["时序设计", "计数器", "寄存器", "自启动", "同步计数器", "异步计数器"],
+      "prereqs": ["de_seq"],
+      "difficulty": 5,
+      "study_min": 70,
+      "q_count": 12,
+      "cognitive": "分析",
+      "desc": "计数器与寄存器设计，含同步/异步、自启动检查。",
+      "source_chunk_ids": ["c_seq_d_1"]
+    },
+    {
+      "kp_id": "de_pulse",
+      "title": "脉冲波形产生与整形",
+      "aliases": ["脉冲", "555", "施密特", "单稳态", "振荡器", "整形"],
+      "prereqs": ["de_ff"],
+      "difficulty": 4,
+      "study_min": 45,
+      "q_count": 8,
+      "cognitive": "应用",
+      "desc": "555 定时器、施密特触发器、单稳态与多谐振荡器。",
+      "source_chunk_ids": ["c_pulse_1"]
+    },
+    {
+      "kp_id": "de_mem",
+      "title": "半导体存储器",
+      "aliases": ["存储器", "rom", "ram", "位扩展", "字扩展"],
+      "prereqs": ["de_comb_design"],
+      "difficulty": 3,
+      "study_min": 35,
+      "q_count": 6,
+      "cognitive": "理解",
+      "desc": "ROM/RAM 结构、容量扩展（位扩展与字扩展）。",
+      "source_chunk_ids": ["c_mem_1"]
+    },
+    {
+      "kp_id": "de_dac",
+      "title": "D/A 与 A/D 转换",
+      "aliases": ["dac", "adc", "数模", "模数", "转换"],
+      "prereqs": ["de_comb_design"],
+      "difficulty": 4,
+      "study_min": 40,
+      "q_count": 8,
+      "cognitive": "应用",
+      "desc": "DAC/ADC 原理、分辨率、转换精度与典型电路。",
+      "source_chunk_ids": ["c_dac_1"]
+    },
+    {
+      "kp_id": "de_circuit_design",
+      "title": "综合电路设计（理解电路设计）",
+      "aliases": ["电路设计", "数字系统", "数字钟", "交通灯", "综合设计", "理解电路设计", "小型数字"],
+      "prereqs": ["de_seq_design", "de_comb_design"],
+      "difficulty": 5,
+      "study_min": 60,
+      "q_count": 10,
+      "cognitive": "分析",
+      "desc": "综合运用组合与时序知识，完成小型数字系统（如数字钟、交通灯）设计。",
+      "source_chunk_ids": ["c_cd_1"]
+    }
+  ]
+}

@@ -1,0 +1,147 @@
+.kg-page .page-body {
+  padding: 12px 20px;
+}
+
+.kg-canvas {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 20px;
+}
+
+.kg-svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.kg-legend {
+  display: flex;
+  justify-content: center;
+  gap: 24px;
+  padding: 16px 0;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--text-mid);
+}
+
+.legend-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+}
+
+.legend-dot.mastered {
+  background: var(--primary);
+}
+
+.legend-dot.learning {
+  background: var(--primary-light);
+}
+
+.legend-dot.unmastered {
+  background: var(--border-light);
+  border: 1.5px solid #c4cdd5;
+}
+
+/* 知识点详情弹层 */
+.kg-detail-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.35);
+  z-index: 100;
+  display: flex;
+  align-items: flex-end;
+}
+
+.kg-detail-panel {
+  background: #fff;
+  border-radius: 16px 16px 0 0;
+  width: 100%;
+  padding: 20px 16px;
+  padding-bottom: max(20px, env(safe-area-inset-bottom));
+}
+
+.kg-detail-handle {
+  width: 36px;
+  height: 4px;
+  background: #ddd;
+  border-radius: 2px;
+  margin: 0 auto 16px;
+}
+
+.kg-detail-title {
+  font-size: 17px;
+  font-weight: 600;
+  color: var(--text-dark);
+  margin-bottom: 12px;
+}
+
+.kg-detail-row {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 16px;
+}
+
+.kg-detail-item {
+  text-align: center;
+  flex: 1;
+}
+
+.kg-detail-label {
+  display: block;
+  font-size: 12px;
+  color: #888;
+  margin-bottom: 4px;
+}
+
+.kg-detail-val {
+  font-size: 16px;
+  font-weight: 600;
+  color: #333;
+}
+
+.kg-detail-close {
+  width: 100%;
+  padding: 12px;
+  background: #f5f5f5;
+  border: none;
+  border-radius: 10px;
+  font-size: 15px;
+  cursor: pointer;
+}
+
+/* 骨架屏 */
+.kg-skeleton {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 60px;
+}
+
+.kg-skeleton-circle {
+  width: 88px;
+  height: 88px;
+  border-radius: 50%;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+  margin-bottom: 20px;
+}
+
+.kg-skeleton-line {
+  width: 200px;
+  height: 12px;
+  border-radius: 6px;
+  background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+@keyframes shimmer {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}

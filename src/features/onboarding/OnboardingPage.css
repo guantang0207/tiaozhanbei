@@ -1,0 +1,54 @@
+.onboarding-page {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  min-height: 100dvh;
+  padding: 40px 32px 60px;
+  background: linear-gradient(160deg, #f0f7ff 0%, #ffffff 70%);
+}
+
+.onboarding-logo {
+  margin-bottom: 32px;
+}
+
+.logo-circles {
+  filter: drop-shadow(0 24px 48px rgba(34, 139, 230, 0.25));
+}
+
+.onboarding-title {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--text-dark);
+  letter-spacing: -0.5px;
+  margin-bottom: 12px;
+}
+
+.onboarding-title .dot {
+  color: var(--primary);
+}
+
+.onboarding-desc {
+  font-size: 16px;
+  line-height: 1.7;
+  color: var(--text-mid);
+  text-align: center;
+  max-width: 320px;
+  margin-bottom: 48px;
+}
+
+.onboarding-desc strong {
+  color: var(--primary-dark);
+  font-weight: 600;
+}
+
+.onboarding-btn {
+  max-width: 320px;
+}
+
+@media (max-width: 380px) {
+  .onboarding-title {
+    font-size: 24px;
+  }
+}

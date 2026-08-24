@@ -1,0 +1,311 @@
+{
+  "nodes": [
+    {
+      "id": "KP-0001",
+      "title": "函数的集合论定义",
+      "content": "函数是指一个非空数集到另一个非空数集的映射，要求每个自变量（输入）唯一对应一个因变量（输出）。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "KP-0002",
+      "title": "函数的三要素",
+      "content": "函数由定义域、值域和对应法则三个要素共同确定；缺一不可，且三者共同构成函数的完整数学描述。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "KP-0003",
+      "title": "函数相等的充要条件",
+      "content": "两个函数相等当且仅当它们的定义域相同且对应法则完全相同；值域由定义域和对应法则决定，不作为独立判据。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        0,
+        1
+      ]
+    },
+    {
+      "id": "KP-0004",
+      "title": "函数定义域的确定原则",
+      "content": "函数的定义域是自变量的取值范围，必须使函数表达式有意义。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "KP-0005",
+      "title": "复合函数的定义与定义域约束",
+      "content": "复合函数是由多个函数嵌套构成的新函数，形式为 $y = f(g(x))$，其成立的前提是 $g(x)$ 的值域必须是 $f$ 定义域的子集。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "KP-0006",
+      "title": "反函数的存在条件与定义",
+      "content": "反函数是将原函数的自变量与因变量互换后得到的函数；只有当原函数是一一映射（即单射且满射）时，反函数才存在。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1,
+        2
+      ]
+    },
+    {
+      "id": "KP-0007",
+      "title": "分段函数的定义与典型示例",
+      "content": "分段函数是在定义域的不同区间上采用不同解析式定义的函数，典型例子是绝对值函数 $f(x) = |x|$，其定义为：当 $x \\geq 0$ 时 $f(x) = x$，当 $x < 0$ 时 $f(x) = -x$。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        2
+      ]
+    },
+    {
+      "id": "KP-0008",
+      "title": "数列极限的ε-N定义",
+      "content": "设数列 $\\{x_n\\}$，若存在常数 $a$，使得对任意给定的 $\\varepsilon > 0$，总存在正整数 $N$，当 $n > N$ 时恒有 $|x_n - a| < \\varepsilon$，则称 $a$ 为该数列当 $n \\to \\infty$ 时的极限。",
+      "type": "formula",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0009",
+      "title": "函数极限的分类与描述语言",
+      "content": "函数极限分为 $x \\to x_0$ 和 $x \\to \\infty$ 两类，分别用 $\\varepsilon$-$\\delta$ 语言（局部极限）和 $\\varepsilon$-$X$ 语言（无穷远处极限）进行严格定义。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0010",
+      "title": "函数在一点连续的定义",
+      "content": "函数 $f$ 在点 $x_0$ 处连续，是指当自变量增量趋于零时函数增量也趋于零；其等价定义为：$\\lim_{x \\to x_0} f(x) = f(x_0)$，即极限存在、函数在该点有定义，且二者相等。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0011",
+      "title": "有界函数的定义",
+      "content": "若函数 $f$ 在其定义域上既有上界又有下界，即存在实数 $M$ 和 $m$，使得对所有 $x$ 属于定义域都有 $m \\leq f(x) \\leq M$，则称 $f$ 为有界函数。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0012",
+      "title": "单调递增函数的定义",
+      "content": "函数 $f$ 在其定义域（或某区间）上单调递增，是指对任意 $x_1 < x_2$，均有 $f(x_1) \\leq f(x_2)$；若严格不等式 $f(x_1) < f(x_2)$ 恒成立，则称严格单调递增。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0013",
+      "title": "奇函数与偶函数的定义",
+      "content": "奇函数满足对定义域内所有 $x$ 有 $f(-x) = -f(x)$；偶函数满足对定义域内所有 $x$ 有 $f(-x) = f(x)$；二者均要求定义域关于原点对称。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0014",
+      "title": "周期函数的定义",
+      "content": "若存在非零常数 $T$，使得对定义域内所有 $x$ 都有 $f(x+T) = f(x)$，则称 $f$ 为周期函数，$T$ 称为它的一个周期；最小正周期（若存在）称为基本周期。",
+      "type": "concept",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    },
+    {
+      "id": "KP-0015",
+      "title": "导数的定义",
+      "content": "函数 $f$ 在点 $x_0$ 处的导数定义为函数增量与自变量增量之比的极限，即 $f'(x_0) = \\lim_{\\Delta x \\to 0} \\frac{f(x_0 + \\Delta x) - f(x_0)}{\\Delta x}$（若该极限存在）。",
+      "type": "formula",
+      "confidence": 0.85,
+      "source_chunk_ids": [
+        1
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "source": "KP-0010",
+      "target": "KP-0015",
+      "weight": 0.8315,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0008",
+      "target": "KP-0009",
+      "weight": 0.7352,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0006",
+      "weight": 0.7168,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0002",
+      "weight": 0.7108,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0003",
+      "weight": 0.6714,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0004",
+      "weight": 0.6702,
+      "relation_type": "part_of"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0004",
+      "weight": 0.6669,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0010",
+      "weight": 0.6652,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0012",
+      "target": "KP-0015",
+      "weight": 0.6548,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0009",
+      "target": "KP-0015",
+      "weight": 0.6527,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0008",
+      "target": "KP-0010",
+      "weight": 0.6461,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0010",
+      "target": "KP-0014",
+      "weight": 0.638,
+      "relation_type": "related"
+    },
+    {
+      "source": "KP-0010",
+      "target": "KP-0011",
+      "weight": 0.6333,
+      "relation_type": "related"
+    },
+    {
+      "source": "KP-0005",
+      "target": "KP-0007",
+      "weight": 0.6282,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0013",
+      "weight": 0.6265,
+      "relation_type": "related"
+    },
+    {
+      "source": "KP-0008",
+      "target": "KP-0015",
+      "weight": 0.6189,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0003",
+      "weight": 0.6172,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0001",
+      "target": "KP-0005",
+      "weight": 0.6116,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0005",
+      "weight": 0.6112,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0005",
+      "weight": 0.6092,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0004",
+      "target": "KP-0007",
+      "weight": 0.6034,
+      "relation_type": "general_specific"
+    },
+    {
+      "source": "KP-0003",
+      "target": "KP-0004",
+      "weight": 0.6027,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0002",
+      "target": "KP-0006",
+      "weight": 0.6022,
+      "relation_type": "prerequisite"
+    },
+    {
+      "source": "KP-0005",
+      "target": "KP-0006",
+      "weight": 0.4,
+      "relation_type": "comparison"
+    },
+    {
+      "source": "KP-0004",
+      "target": "KP-0005",
+      "weight": 0.4,
+      "relation_type": "prerequisite"
+    }
+  ]
+}

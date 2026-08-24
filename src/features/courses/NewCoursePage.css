@@ -1,0 +1,268 @@
+.nc-page {
+  min-height: 100vh;
+  min-height: 100dvh;
+  background: #f5f7fa;
+  padding-bottom: 100px;
+}
+
+.nc-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 16px;
+  background: #fff;
+  border-bottom: 1px solid #eee;
+  position: sticky;
+  top: 0;
+  z-index: 10;
+}
+
+.nc-back {
+  background: none;
+  border: none;
+  color: #228BE6;
+  font-size: 16px;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.nc-nav-title {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.nc-form {
+  padding: 16px;
+}
+
+.nc-field {
+  margin-bottom: 20px;
+}
+
+.nc-label {
+  display: block;
+  font-size: 14px;
+  font-weight: 600;
+  color: #333;
+  margin-bottom: 8px;
+}
+
+.nc-required {
+  color: #e03131;
+}
+
+.nc-hint-text {
+  font-size: 12px;
+  color: #999;
+}
+
+.nc-input {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  box-sizing: border-box;
+  outline: none;
+  transition: border-color 0.2s;
+}
+
+.nc-input:focus {
+  border-color: #228BE6;
+}
+
+.nc-input-area {
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+  font-size: 15px;
+  resize: vertical;
+  box-sizing: border-box;
+  outline: none;
+  font-family: inherit;
+  transition: border-color 0.2s;
+}
+
+.nc-input-area:focus {
+  border-color: #228BE6;
+}
+
+.nc-char-count {
+  display: block;
+  text-align: right;
+  font-size: 12px;
+  color: #999;
+  margin-top: 4px;
+}
+
+.nc-upload-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 100px;
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  cursor: pointer;
+  background: #fafafa;
+  gap: 6px;
+  transition: border-color 0.2s;
+}
+
+.nc-upload-area:active {
+  border-color: #228BE6;
+  background: #f0f7ff;
+}
+
+.nc-upload-text {
+  font-size: 13px;
+  color: #999;
+}
+
+.nc-file-list {
+  margin-top: 8px;
+}
+
+.nc-file-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: #e8f4fd;
+  border-radius: 6px;
+  margin-bottom: 4px;
+}
+
+.nc-file-name {
+  font-size: 13px;
+  color: #333;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.nc-file-remove {
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  display: flex;
+  align-items: center;
+}
+
+.nc-error-msg {
+  margin: 0 16px;
+  padding: 10px;
+  background: #fff0f0;
+  color: #e03131;
+  border-radius: 8px;
+  font-size: 13px;
+  text-align: center;
+}
+
+.nc-bottom-bar {
+  position: fixed;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 100%;
+  max-width: 480px;
+  padding: 12px 16px;
+  padding-bottom: max(12px, env(safe-area-inset-bottom));
+  background: #fff;
+  border-top: 1px solid #eee;
+  z-index: 50;
+}
+
+.nc-submit-btn {
+  width: 100%;
+  padding: 14px;
+  background: linear-gradient(135deg, #228BE6, #1c7ed6);
+  color: #fff;
+  border: none;
+  border-radius: 10px;
+  font-size: 16px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s;
+}
+
+.nc-loading-text {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+
+.nc-spin {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* 弹窗 */
+.nc-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 100;
+}
+
+.nc-modal {
+  background: #fff;
+  border-radius: 14px;
+  padding: 24px;
+  width: 280px;
+  text-align: center;
+}
+
+.nc-modal-icon {
+  margin-bottom: 12px;
+}
+
+.nc-modal-text {
+  font-size: 15px;
+  color: #333;
+  margin-bottom: 20px;
+  line-height: 1.6;
+}
+
+.nc-modal-btns {
+  display: flex;
+  gap: 12px;
+}
+
+.nc-modal-cancel {
+  flex: 1;
+  padding: 10px;
+  background: #f0f0f0;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  color: #666;
+}
+
+.nc-modal-retry {
+  flex: 1;
+  padding: 10px;
+  background: #228BE6;
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  font-size: 14px;
+  cursor: pointer;
+  font-weight: 600;
+}
