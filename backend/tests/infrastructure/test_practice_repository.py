@@ -82,6 +82,7 @@ def test_sqlalchemy_repository_maps_question_and_persists_attempt_state() -> Non
         assert repository.get_proficiency(course.id, "函数极限") == 0
         assert session.scalar(select(func.count(Submission.id))) == 1
         assert session.scalar(select(func.count(WrongAnswer.id))) == 1
+    engine.dispose()
 
 
 def test_sqlalchemy_unit_of_work_rolls_back_failed_use_case() -> None:
@@ -97,3 +98,4 @@ def test_sqlalchemy_unit_of_work_rolls_back_failed_use_case() -> None:
             pass
 
         assert session.scalar(select(func.count(User.id))) == 0
+    engine.dispose()

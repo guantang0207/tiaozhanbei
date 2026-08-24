@@ -117,6 +117,15 @@ const schemas = {
     if (item.retryAt !== null && item.retryAt !== undefined && typeof item.retryAt !== 'string') {
       contractError('算法任务', value);
     }
+    if (item.kind === 'variant_generation' && item.result !== null && item.result !== undefined) {
+      const result = objectValue('算法任务结果', item.result);
+      numberField('算法任务结果', result, 'requestedCount');
+      numberField('算法任务结果', result, 'generatedCount');
+      const warnings = arrayValue('算法任务结果警告', result.warnings);
+      if (warnings.some(warning => typeof warning !== 'string')) {
+        contractError('算法任务结果', value);
+      }
+    }
     return item;
   },
   uploads(value) {

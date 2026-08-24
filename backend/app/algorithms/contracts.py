@@ -7,15 +7,37 @@ frontend; the frontend should not consume raw algorithm output directly.
 
 from __future__ import annotations
 
-from datetime import date
-from typing import Any, Literal, Protocol, runtime_checkable
+from datetime import UTC, date, datetime
+from typing import Any, Callable, Literal, Protocol, runtime_checkable
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from pydantic.alias_generators import to_camel
 
 
 SCHEMA_VERSION = "1.0"
+VARIANT_ALGORITHM_VERSION = "diagnosis-dashscope-v1"
 
+VARIANT_SUBJECT_FAMILIES = frozenset(
+    {"math", "language", "humanities", "science", "programming", "general"}
+)
+VARIANT_DIAGNOSIS_TYPES = frozenset(
+    {
+        "concept_misunderstanding",
+        "fact_recall_error",
+        "reasoning_error",
+        "procedure_error",
+        "calculation_error",
+        "reading_comprehension_error",
+        "condition_omission",
+        "representation_error",
+        "expression_error",
+        "syntax_error",
+        "knowledge_transfer_failure",
+        "careless_error",
+        "insufficient_evidence",
+        "other",
+    }
+)
 RelationType = Literal[
     "prerequisite",
     "part_of",
@@ -210,6 +232,37 @@ class QuestionOptionOutput(ContractModel):
     correct: bool = False
 
 
+def _validate_answer_shape(
+    question_type: QuestionType,
+    answer: str | list[str],
+    *,
+    label: str = "standard answer",
+) -> None:
+    if question_type in {"choice", "true_false"}:
+        if not isinstance(answer, str) or not answer.strip():
+            raise ValueError(f"{label} must be a non-empty string")
+        return
+    if question_type == "multiple_choice":
+        if (
+            not isinstance(answer, list)
+            or not answer
+            or any(not item.strip() for item in answer)
+            or len(answer) != len(set(answer))
+        ):
+            raise ValueError(f"{label} must be a unique non-empty list")
+        return
+    if isinstance(answer, str):
+        if not answer.strip():
+            raise ValueError(f"{label} cannot be blank")
+        return
+    if (
+        not answer
+        or any(not item.strip() for item in answer)
+        or len(answer) != len(set(answer))
+    ):
+        raise ValueError(f"{label} list must be non-empty with unique non-empty items")
+
+
 class QuestionOutput(ContractModel):
     key: str = Field(min_length=1)
     type: QuestionType
@@ -228,6 +281,11 @@ class QuestionOutput(ContractModel):
 
     @model_validator(mode="after")
     def validate_answer(self) -> QuestionOutput:
+        _validate_answer_shape(self.type, self.answer)
+        if self.type in {"fill", "short_answer"}:
+            if self.options is not None:
+                raise ValueError(f"{self.type} question options must be None")
+            return self
         choice_types = {"choice", "multiple_choice", "true_false"}
         if self.type not in choice_types:
             return self
@@ -303,9 +361,116 @@ class VariantConstraints(ContractModel):
     avoid_duplicate_stem: bool = True
 
 
+class LearnerErrorEvidence(ContractModel):
+    submission_id: str = Field(min_length=1)
+    answer: str | list[str]
+    used_hint: bool = False
+    submitted_at: datetime
+    solution_steps: list[str] = Field(default_factory=list)
+
+    @field_validator("answer")
+    @classmethod
+    def validate_learner_answer(cls, value: str | list[str]) -> str | list[str]:
+        if isinstance(value, str):
+            if not value.strip():
+                raise ValueError("learner answer cannot be blank")
+            return value
+        if not value or any(not item.strip() for item in value):
+            raise ValueError("learner answer list cannot be empty or contain blank items")
+        if len(value) != len(set(value)):
+            raise ValueError("learner answer list cannot contain duplicate items")
+        return value
+
+    @field_validator("solution_steps")
+    @classmethod
+    def validate_solution_steps(cls, value: list[str]) -> list[str]:
+        if any(not step.strip() for step in value):
+            raise ValueError("solution steps cannot contain blank items")
+        return value
+
+    @field_validator("submitted_at")
+    @classmethod
+    def require_aware_submission_time(cls, value: datetime) -> datetime:
+        if value.tzinfo is None or value.utcoffset() is None:
+            raise ValueError("submitted_at must be timezone-aware")
+        return value.astimezone(UTC)
+
+
+class VariantCourseContext(ContractModel):
+    id: str = Field(min_length=1)
+    name: str = Field(min_length=1)
+    goal: str = Field(min_length=1)
+    knowledge_points: list[KnowledgePointOutput] = Field(min_length=1)
+    chunks: list[ExtractedChunk] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def validate_keys_and_references(self) -> VariantCourseContext:
+        point_keys = [point.key for point in self.knowledge_points]
+        chunk_keys = [chunk.key for chunk in self.chunks]
+        if len(point_keys) != len(set(point_keys)):
+            raise ValueError("course knowledge point keys must be unique")
+        if len(chunk_keys) != len(set(chunk_keys)):
+            raise ValueError("course chunk keys must be unique")
+        known_chunks = set(chunk_keys)
+        for point in self.knowledge_points:
+            for reference in point.chunk_refs:
+                if reference.chunk_key not in known_chunks:
+                    raise ValueError(
+                        f"unknown course chunk reference: {reference.chunk_key}"
+                    )
+        return self
+
+
+class VariantGenerationContext(ContractModel):
+    course: VariantCourseContext
+    question: QuestionOutput
+    learner_error: LearnerErrorEvidence
+
+    @model_validator(mode="after")
+    def validate_question_context(self) -> VariantGenerationContext:
+        point_keys = self.question.knowledge_point_keys
+        chunk_keys = self.question.source_chunk_keys
+        if len(point_keys) != len(set(point_keys)):
+            raise ValueError("question knowledge point keys must be unique")
+        if len(chunk_keys) != len(set(chunk_keys)):
+            raise ValueError("question source chunk keys must be unique")
+
+        known_points = {point.key for point in self.course.knowledge_points}
+        known_chunks = {chunk.key for chunk in self.course.chunks}
+        missing_points = [key for key in point_keys if key not in known_points]
+        if missing_points:
+            raise ValueError(f"unknown question knowledge point: {missing_points[0]}")
+        missing_chunks = [key for key in chunk_keys if key not in known_chunks]
+        if missing_chunks:
+            raise ValueError(f"unknown question source chunk: {missing_chunks[0]}")
+
+        answer = self.learner_error.answer
+        try:
+            _validate_answer_shape(self.question.type, answer, label="student answer")
+        except ValueError as error:
+            if self.question.type in {"choice", "true_false"}:
+                raise ValueError(
+                    "student answer for a single-answer question must be a non-empty string"
+                ) from error
+            raise
+        if self.question.type in {"choice", "multiple_choice", "true_false"}:
+            option_keys = {option.key for option in self.question.options or []}
+            answers = [answer] if isinstance(answer, str) else answer
+            if any(item not in option_keys for item in answers):
+                raise ValueError("learner answer must reference known question options")
+        return self
+
+
 class VariantMetadata(ContractModel):
     requested_count: int = Field(gt=0)
     generated_count: int = Field(ge=0)
+    algorithm_version: str = Field(min_length=1)
+    provider: str = Field(min_length=1)
+    model: str = Field(min_length=1)
+    subject_family: str = Field(min_length=1)
+    diagnosis_type: str = Field(min_length=1)
+    source_submission_id: str = Field(min_length=1)
+    validation_summary: dict[str, Any] = Field(default_factory=dict)
 
 
 class VariantGenerationResult(ContractModel):
@@ -360,7 +525,11 @@ class VariantGenerator(Protocol):
     def generate(
         self,
         *,
-        question: QuestionOutput,
+        context: VariantGenerationContext,
         count: int = 3,
         constraints: VariantConstraints | None = None,
+        progress: VariantProgressReporter | None = None,
     ) -> VariantGenerationResult: ...
+
+
+VariantProgressReporter = Callable[[str, int], None]

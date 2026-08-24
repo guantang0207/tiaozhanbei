@@ -16,6 +16,7 @@ from app.algorithms.contracts import (
 )
 from app.algorithms.defaults import EvidencePracticePlanner, register_default_algorithms
 from app.algorithms.pipeline import (
+    build_variant_input,
     run_one_extraction_job,
     run_one_planning_job,
     run_one_variant_job,
@@ -27,8 +28,10 @@ from app.algorithms.spark_questions import (
 )
 from app.core.config import Settings
 from app.core.database import SessionLocal
+from app.infrastructure.algorithms.diagnosis_variant_adapter import DiagnosisVariantAdapter
 from app.main import app
 from app.models import (
+    AlgorithmJob,
     KnowledgePointChunk,
     Material,
     Question,
@@ -40,6 +43,11 @@ from app.models import (
     WrongAnswer,
 )
 from conftest import authenticate
+from diagnosis_variant.schemas import (
+    AlgorithmGenerationResult,
+    DiagnosisVerdict,
+    VariantCandidate,
+)
 
 
 class FakeQuestionGenerator:
@@ -92,6 +100,58 @@ class FakeQuestionGenerator:
                 difficulty=1,
             ),
         ]
+
+
+class FakeVariantService:
+    """Replace only the external provider; adapter, worker and persistence stay real."""
+
+    def generate(self, problem, count, constraints, on_progress=None):
+        del constraints
+        if on_progress:
+            on_progress("diagnosing", 10)
+            on_progress("generating", 45)
+            on_progress("validating", 80)
+        point_keys = [point.key for point in problem.knowledge_concepts]
+        chunk_keys = [chunk.key for chunk in problem.source_evidence]
+        candidates = [
+            VariantCandidate(
+                candidate_id=f"document-pipeline-{index}",
+                question_type="choice",
+                problem_text=f"函数值在新的趋近条件 {index} 下应关注哪种变化？",
+                options=[
+                    {"key": "A", "text": "变化趋势", "correct": True},
+                    {"key": "B", "text": "排版颜色", "correct": False},
+                ],
+                standard_answer="A",
+                hint="结合函数极限的资料定义。",
+                standard_solution="依据课程资料，函数极限关注自变量趋近时函数值的变化趋势。",
+                knowledge_point_keys=point_keys,
+                source_chunk_keys=chunk_keys,
+                difficulty=2,
+                variant_strategy="change_conditions",
+                subject_family="math",
+                diagnosis_summary="针对函数极限概念误解进行训练",
+            )
+            for index in range(1, count + 1)
+        ]
+        return AlgorithmGenerationResult(
+            candidates=candidates,
+            diagnosis=DiagnosisVerdict(
+                problem_id=problem.problem_id,
+                subject_family="math",
+                error_type="concept_misunderstanding",
+                error_description="学生答案没有体现函数值的趋近趋势。",
+                target_knowledge_point_keys=point_keys,
+                confidence=0.9,
+                evidence_sufficient=True,
+            ),
+            validation_summary={
+                "requested_count": count,
+                "accepted_count": len(candidates),
+                "rejected_count": 0,
+                "generation_rounds": 1,
+            },
+        )
 
 
 def planner_inputs():
@@ -442,7 +502,7 @@ def test_upload_queues_and_persists_extraction_result() -> None:
 
         wrong_payload = {
             "questionId": question["id"],
-            "answer": "错误答案",
+            "answer": "B",
             "action": "submit",
             "clientAttemptId": "answer-calculus-0001",
         }
@@ -461,6 +521,17 @@ def test_upload_queues_and_persists_extraction_result() -> None:
         assert repeated_answer == first_answer
         with SessionLocal() as db:
             assert db.scalar(select(func.count(Submission.id))) == 1
+            wrong_submission_id = db.scalar(
+                select(Submission.id).where(Submission.question_id == question["id"])
+            )
+            assert wrong_submission_id is not None
+
+        registry.register_variant_generator(
+            DiagnosisVariantAdapter(FakeVariantService()),
+            provider="diagnosis_dashscope",
+            model="qwen-plus",
+            production_ready=True,
+        )
 
         wrong_page = response_data(client.get(f"/api/wrong-answers?courseId={course['id']}"))
         wrong_id = wrong_page["items"][0]["id"]
@@ -492,11 +563,19 @@ def test_upload_queues_and_persists_extraction_result() -> None:
         )
         assert repeated_variant_job == variant_job
         with SessionLocal() as db:
+            queued_variant = db.get(AlgorithmJob, variant_job["id"])
+            assert queued_variant is not None
+            assert queued_variant.input_payload["sourceSubmissionId"] == wrong_submission_id
+            assert queued_variant.input_payload["count"] == 3
+            build_variant_input(db, job=queued_variant)
             completed_variants = run_one_variant_job(db)
             assert completed_variants is not None
             assert completed_variants.status == "completed"
+            assert completed_variants.output_payload["sourceSubmissionId"] == wrong_submission_id
+            assert completed_variants.output_payload["provider"] == "diagnosis_dashscope"
         variants = response_data(client.get(f"/api/questions/{question['id']}/variants"))
         assert len(variants) == 3
+        assert all(not item["question"].startswith("变式 ") for item in variants)
 
 
 def test_upload_rejects_unsupported_file_without_creating_a_job() -> None:

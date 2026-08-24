@@ -4,19 +4,22 @@
 
 ## 快速开始
 
-前端依赖安装在仓库根目录：
+后端和算法包使用 Python 3.11+。从干净环境在仓库根目录执行：
 
 ```powershell
-npm install
-npm run dev
+python -m pip install -e ".\packages\diagnosis_variant[math,dev]" -e ".\backend[dev]"
+Copy-Item backend\.env.example backend\.env
+# 手工把 DASHSCOPE_API_KEY 和 SPARK_API_PASSWORD 写入 backend/.env
+Set-Location backend
+python run.py
 ```
 
-后端使用 Python 3.12+：
+另开一个终端，从仓库根目录启动前端：
 
 ```powershell
-Set-Location backend
-python -m pip install -e ".[dev]"
-python run.py
+Set-Location <repository-root>
+npm ci
+npm run dev
 ```
 
 `python run.py` 会同时启动 Web 服务和 worker，是完整应用的默认启动方式。仅调试 API、
@@ -29,10 +32,15 @@ python -m uvicorn app.main:app --reload
 python -m app.worker
 ```
 
-启动前从 `.env.example` 创建本地 `.env` 并注入有效的 `SPARK_API_PASSWORD`；仓库示例不会
-提供可误用的占位密钥。完整 `/api/health` 只有在数据库迁移、算法、Spark 配置和 worker
-心跳全部就绪时才返回 200。本地默认使用 SQLite，生产或并发验收应配置 PostgreSQL；密钥和
-本地 `.env` 不进入版本控制。
+仓库示例不提供可误用的占位密钥。`DASHSCOPE_API_KEY` 供变式生成与证据审查使用，
+`SPARK_API_PASSWORD` 供练习规划题目生成使用，二者是独立 provider，不可混用。未来的本地
+LoRA 训练/推理是第三条独立路径；当前生产 `diagnosis_dashscope` provider 不导入或加载
+Torch、Transformers、PEFT 或 LoRA 权重。
+
+完整 `/api/health` 只有数据库可用、迁移到 `007`、知识提取/规划/生产变式算法注册、Spark
+密码和 worker 心跳全部就绪时才返回 200。DashScope key 缺失、SDK 不可用或生产 adapter 未
+正确注册时，变式 readiness 为 false，不会回退到 `EvidenceVariantGenerator`。本地默认使用
+SQLite，生产或并发验收应配置 PostgreSQL；密钥和本地 `.env` 不进入版本控制。
 
 ## 目录职责
 
@@ -64,14 +72,17 @@ docs/              架构、契约、测试及交接文档
 python tools/quality/check_repo_hygiene.py
 python tools/quality/check_backend_architecture.py
 python tools/quality/check_docs.py
-python -m pytest tests/test_repo_hygiene.py
+python -m pytest tests/test_repo_hygiene.py tests/test_frontend_structure.py -q
+python -m pytest packages/diagnosis_variant/tests -q
 Set-Location backend
-python -m pytest
-python -m ruff check app tests
+python -m ruff check app tests alembic
+python -m pytest -q -W error
+python -m alembic upgrade head
 Set-Location ..
 npm test
 npm run lint
 npm run build
+npm run test:e2e
 ```
 
 HTTP 成功响应统一返回 `code: 0` 外壳；任何 HTTP、业务、网络、超时或响应契约失败都会抛出结构化 `ApiError`，不会用 `null` 冒充成功。

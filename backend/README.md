@@ -31,20 +31,24 @@ algorithm_jobs（异步任务边界）
 
 ## 启动
 
-需要 Python 3.12+。仓库只提交安全的 `.env.example`；本地配置复制为未跟踪的 `.env`。示例默认使用本地 SQLite：
+需要 Python 3.11+。仓库只提交安全的 `.env.example`；本地配置复制为未跟踪的 `.env`。示例默认使用本地 SQLite：
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\Activate.ps1
-pip install -e ".[dev]"
+python -m pip install -e "../packages/diagnosis_variant[math,dev]" -e ".[dev]"
 Copy-Item .env.example .env
-# 编辑 .env，通过部署环境注入有效的 SPARK_API_PASSWORD
+# 编辑 .env，注入有效的 DASHSCOPE_API_KEY 和 SPARK_API_PASSWORD
 python run.py
 ```
 
 `python run.py` 会同时启动 Web 服务和算法 worker，且关闭开发用自动重载。需要独立扩容时，也可以分别运行 `uvicorn app.main:app` 和 `python -m app.worker`。
-`SPARK_API_PASSWORD` 为空或仍是常见占位值时会被视为未配置，`/api/health` 返回 503；
-该健康检查只有在迁移 007、算法注册、Spark 配置和 worker 心跳全部就绪时返回 200。
+`SPARK_API_PASSWORD` 只供规划题目生成使用；`DASHSCOPE_API_KEY` 只供诊断式变式生成和证据
+审查使用，两套凭证不可混用。任一必需凭证为空或仍是常见占位值时，`/api/health` 返回 503。
+完整 readiness 只有在迁移 007、知识提取/规划算法、生产 `DiagnosisVariantAdapter`、Spark 配置
+和 worker 心跳全部就绪时返回 200。变式 readiness 还要求 provider 为
+`diagnosis_dashscope`、DashScope key 有效，且注册 identity 的 provider/model 与配置一致；配置
+缺失不会回退测试生成器。
 
 团队共享或生产部署建议改用 PostgreSQL 15+。可执行 `docker compose up -d db`，在未跟踪的 `.env` 或部署环境变量中设置 `DATABASE_URL`，并先运行 `alembic upgrade head`。
 
@@ -88,9 +92,19 @@ python run.py
 
 1. `KnowledgeExtractor.extract_and_split`：输入资料路径与课程信息，输出文本切片和知识点。
 2. `PracticePlanner.generate`：输入课程、知识点、学习者状态，输出阶段计划。
-3. `VariantGenerator.generate`：输入原题与数量，输出变式题。
+3. `VariantGenerator.generate`：输入冻结错误 `Submission` 组装的
+   `VariantGenerationContext`、数量、约束和进度回调，输出可审计变式结果。
 
-`app/algorithms/defaults.py` 提供基于真实上传文本和持久化知识证据的默认实现：知识提取生成可追溯切片，规划生成带来源关联的任务和题目，变式保留原题知识点与来源。它们不包含固定课程或固定答案。知识提取还可通过 `KNOWLEDGE_ALGORITHM_PROVIDER=kp_extract` 选择隔离子进程 adapter，并配置超时、并发和模块路径；未配置时保持默认实现。API 通过 `algorithm_jobs` 保留异步边界：
+生产变式链路为：repository 在入队时冻结最近一条合法错误 `Submission`，worker 组装
+`VariantGenerationContext`，随后调用 `DiagnosisVariantAdapter` →
+`VariantGenerationService` → DashScope 结构化诊断、生成和证据审查，只有通过通用与学科校验
+的候选才会落库。`EvidenceVariantGenerator` 仅允许 `APP_ENV=test` 且显式选择
+`VARIANT_ALGORITHM_PROVIDER=evidence_test` 时注册，不能作为生产默认或 readiness 成功依据。
+
+`app/algorithms/defaults.py` 提供基于真实上传文本和持久化知识证据的默认知识提取与规划实现，
+不包含固定课程或固定答案。知识提取还可通过 `KNOWLEDGE_ALGORITHM_PROVIDER=kp_extract` 选择
+隔离子进程 adapter，并配置超时、并发和模块路径；未配置时保持默认实现。API 通过
+`algorithm_jobs` 保留异步边界：
 
 - `POST /api/algorithms/knowledge-extraction/jobs`
 - `POST /api/algorithms/practice-planning/jobs`

@@ -432,6 +432,7 @@ def test_alembic_upgrade_and_disposable_rollback(tmp_path: Path) -> None:
     run_alembic(backend_dir, tmp_path, database, "downgrade", "base")
     assert not inspect(migration_engine).has_table("users")
     assert not inspect(migration_engine).has_table("schema_migrations")
+    migration_engine.dispose()
 
 
 def test_alembic_migration_upgrades_revision_004_to_current(tmp_path: Path) -> None:
@@ -515,6 +516,7 @@ def test_alembic_migration_upgrades_revision_004_to_current(tmp_path: Path) -> N
     assert planned_for == "2026-07-18"
     assert question_positions == [("question-earlier", 0), ("question-later", 1)]
     assert alembic_revision == "007_login_rate_limit"
+    migration_engine.dispose()
 
 
 def test_health_requires_schema_migration_007() -> None:
@@ -565,3 +567,4 @@ def test_alembic_upgrades_pre_auth_sqlite_database(tmp_path: Path) -> None:
         {column["name"] for column in upgraded.get_columns("users")}
     )
     assert upgraded.has_table("worker_heartbeats")
+    legacy_engine.dispose()

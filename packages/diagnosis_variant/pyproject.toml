@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=75"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "diagnosis-variant"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+  "openai>=1.30,<3.0",
+  "pydantic>=2.7,<3.0",
+  "structlog>=24.0,<26.0",
+]
+
+[project.optional-dependencies]
+math = ["sympy>=1.12,<2.0"]
+dev = ["pytest>=8.3,<9.0", "pytest-mock>=3.14,<4.0"]
+local-model = [
+  "torch>=2.4,<3.0",
+  "transformers>=4.45,<5.0",
+  "peft>=0.13,<1.0",
+]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+diagnosis_variant = ["prompts/*.txt"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

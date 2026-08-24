@@ -1,0 +1,26 @@
+{
+  "expectedSubjectFamily": "science",
+  "problem": {
+    "problem_id": "science-1", "course_name": "物理", "course_goal": "理解速度计算", "question_type": "fill",
+    "problem_text": "物体10秒运动50米，平均速度是多少？", "options": null,
+    "standard_answer": "5米/秒", "standard_solution": "根据速度等于路程除以时间，用50米除以10秒得到5米/秒。",
+    "knowledge_concepts": [{"key": "kp-speed", "name": "平均速度"}],
+    "source_evidence": [{"key": "chunk-speed", "content": "平均速度等于总路程除以总时间，并应保留速度单位。"}],
+    "difficulty": 2, "student_answer": "500米/秒", "student_solution_steps": [], "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生将路程与时间相乘。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["procedure_error"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "science-1", "subject_family": "science", "error_type": "procedure_error", "error_description": "速度公式的运算关系使用错误。", "first_error_step": null, "target_knowledge_point_keys": ["kp-speed"], "evidence_reviews": [{"evidence_key": "chunk-speed", "supports_diagnosis": true, "explanation": "资料给出路程除以时间的定义。"}], "confidence": 0.92, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "science-c1", "question_type": "fill", "problem_text": "小车6秒行驶24米，平均速度是多少？", "options": null, "standard_answer": "4米/秒", "standard_solution": "根据速度定义，用24米除以6秒，得到4米/秒。", "knowledge_point_keys": ["kp-speed"], "source_chunk_keys": ["chunk-speed"], "difficulty": 2, "variant_strategy": "change_parameters", "subject_family": "science", "diagnosis_summary": "练习速度公式"},
+      {"candidate_id": "science-c2", "question_type": "fill", "problem_text": "运动员8秒跑40米，平均速度是多少？", "options": null, "standard_answer": "5米/秒", "standard_solution": "在总路程40米、总时间8秒条件下，相除得到5米/秒。", "knowledge_point_keys": ["kp-speed"], "source_chunk_keys": ["chunk-speed"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "science", "diagnosis_summary": "区分除法与乘法"},
+      {"candidate_id": "science-c3", "question_type": "fill", "problem_text": "机器人3秒移动18米，平均速度是多少？", "options": null, "standard_answer": "6米/秒", "standard_solution": "依据平均速度公式，18米除以3秒为6米/秒。", "knowledge_point_keys": ["kp-speed"], "source_chunk_keys": ["chunk-speed"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "science", "diagnosis_summary": "纠正公式运算关系"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "science-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "science-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "science-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}

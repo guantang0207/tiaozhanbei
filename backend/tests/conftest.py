@@ -22,6 +22,7 @@ os.environ["AUTO_CREATE_TABLES"] = "true"
 os.environ["REQUIRE_WORKER_HEARTBEAT"] = "false"
 os.environ["UPLOAD_DIR"] = str(TEST_UPLOAD_DIR)
 os.environ["SPARK_API_PASSWORD"] = "test-only-configured-not-sent"
+os.environ["DASHSCOPE_API_KEY"] = "test-only-configured-not-sent"
 
 
 def _cleanup_process_artifacts() -> None:
@@ -60,6 +61,7 @@ def isolate_database_state():
             connection.execute(text("PRAGMA foreign_keys=ON"))
     yield
     close_all_sessions()
+    engine.dispose()
 
 
 def authenticate(client, *, name: str = "测试用户", email: str | None = None) -> dict:

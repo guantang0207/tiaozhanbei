@@ -31,6 +31,7 @@ from app.algorithms.contracts import (
     ExtractedChunk,
     ExtractionResult,
     KnowledgePointOutput,
+    LearnerErrorEvidence,
     LearnerState,
     MaterialInput,
     PlanningContext,
@@ -38,7 +39,12 @@ from app.algorithms.contracts import (
     QuestionOptionOutput,
     QuestionOutput,
     VariantConstraints,
+    VariantCourseContext,
+    VariantGenerationContext,
     VariantGenerationResult,
+    VARIANT_ALGORITHM_VERSION,
+    VARIANT_DIAGNOSIS_TYPES,
+    VARIANT_SUBJECT_FAMILIES,
 )
 from app.algorithms.spark_questions import SparkConfigurationError
 from app.core.config import get_settings
@@ -59,6 +65,15 @@ from app.models import (
     Submission,
     Task,
 )
+from diagnosis_variant.errors import (
+    ProviderContentRejected,
+    ProviderNotConfigured,
+    ProviderOutputInvalid,
+    ProviderQuotaExceeded,
+    ProviderRateLimited,
+    ProviderRequestFailed,
+    ProviderTimeout,
+)
 
 logger = logging.getLogger(__name__)
 WORKER_INSTANCE_ID = f"{socket.gethostname()}:{os.getpid()}:{uuid.uuid4().hex[:8]}"
@@ -66,6 +81,13 @@ PLANNING_PAYLOAD_FIELDS = frozenset(
     {"mode", "knowledgePointKeys", "plannedFor", "previousTaskId"}
 )
 PREVIOUS_STEMS_PER_POINT = 20
+VARIANT_PAYLOAD_FIELDS = frozenset(
+    {"sourceSubmissionId", "count", "constraints", "algorithmVersion"}
+)
+VARIANT_CONSTRAINT_FIELDS = frozenset(
+    {"sameKnowledgePoints", "difficultyDelta", "avoidDuplicateStem"}
+)
+VARIANT_PROGRESS_STAGES = frozenset({"diagnosing", "generating", "validating"})
 
 
 class JobInputError(ValueError):
@@ -81,6 +103,21 @@ def utc_now() -> datetime:
 
 
 def _failure_details(kind: str, error: Exception) -> tuple[int, str, bool]:
+    if kind == "variant_generation":
+        if isinstance(error, ProviderNotConfigured):
+            return 7001, "变式生成服务未配置", False
+        if isinstance(error, ProviderTimeout):
+            return 7003, "变式生成服务请求超时", True
+        if isinstance(error, ProviderRateLimited):
+            return 7004, "变式生成服务请求受限，请稍后重试", True
+        if isinstance(error, ProviderQuotaExceeded):
+            return 7005, "变式生成服务额度不足", False
+        if isinstance(error, ProviderContentRejected):
+            return 7006, "变式内容未通过安全策略", False
+        if isinstance(error, ProviderOutputInvalid):
+            return 7007, "变式生成结果未通过校验", False
+        if isinstance(error, ProviderRequestFailed):
+            return 7002, "变式生成服务请求失败，可稍后重试", True
     if isinstance(error, SparkConfigurationError):
         return 7001, str(error), False
     if isinstance(error, AlgorithmNotConfigured):
@@ -115,12 +152,26 @@ def job_lease_heartbeat(job_id: str, worker_id: str):
         while not stop.wait(settings.worker_heartbeat_seconds):
             try:
                 with SessionLocal() as heartbeat_db:
-                    job = heartbeat_db.get(AlgorithmJob, job_id)
-                    if job is None or job.status != "running" or job.worker_id != worker_id:
-                        return
                     now = utc_now()
-                    job.heartbeat_at = now
-                    job.lease_expires_at = now + timedelta(seconds=settings.job_lease_seconds)
+                    renewed = heartbeat_db.execute(
+                        update(AlgorithmJob)
+                        .where(
+                            AlgorithmJob.id == job_id,
+                            AlgorithmJob.status == "running",
+                            AlgorithmJob.worker_id == worker_id,
+                            AlgorithmJob.lease_expires_at.is_not(None),
+                            AlgorithmJob.lease_expires_at > now,
+                        )
+                        .values(
+                            heartbeat_at=now,
+                            lease_expires_at=now
+                            + timedelta(seconds=settings.job_lease_seconds),
+                        )
+                        .execution_options(synchronize_session=False)
+                    )
+                    if renewed.rowcount != 1:
+                        heartbeat_db.rollback()
+                        return
                     heartbeat_db.commit()
             except Exception:
                 logger.exception("failed to renew algorithm job lease", extra={"jobId": job_id})
@@ -137,9 +188,92 @@ def job_lease_heartbeat(job_id: str, worker_id: str):
 def _refresh_owned_job(db: Session, *, job_id: str, worker_id: str) -> AlgorithmJob:
     db.expire_all()
     job = db.get(AlgorithmJob, job_id)
-    if job is None or job.status != "running" or job.worker_id != worker_id:
+    lease_expires_at = job.lease_expires_at if job is not None else None
+    if lease_expires_at is not None and (
+        lease_expires_at.tzinfo is None or lease_expires_at.utcoffset() is None
+    ):
+        lease_expires_at = lease_expires_at.replace(tzinfo=UTC)
+    if (
+        job is None
+        or job.status != "running"
+        or job.worker_id != worker_id
+        or lease_expires_at is None
+        or lease_expires_at <= utc_now()
+    ):
         raise JobLeaseLost(f"algorithm job lease lost: {job_id}")
     return job
+
+
+def _assert_owned_job_lease(db: Session, *, job_id: str, worker_id: str) -> None:
+    now = utc_now()
+    checked = db.execute(
+        update(AlgorithmJob)
+        .where(
+            AlgorithmJob.id == job_id,
+            AlgorithmJob.status == "running",
+            AlgorithmJob.worker_id == worker_id,
+            AlgorithmJob.lease_expires_at.is_not(None),
+            AlgorithmJob.lease_expires_at > now,
+        )
+        .values(heartbeat_at=AlgorithmJob.heartbeat_at)
+        .execution_options(synchronize_session=False)
+    )
+    if checked.rowcount != 1:
+        db.rollback()
+        raise JobLeaseLost(f"algorithm job lease lost: {job_id}")
+    db.commit()
+
+
+def _write_owned_variant_progress(
+    db: Session,
+    *,
+    job_id: str,
+    worker_id: str,
+    stage: str,
+    progress: int,
+) -> None:
+    now = utc_now()
+    updated = db.execute(
+        update(AlgorithmJob)
+        .where(
+            AlgorithmJob.id == job_id,
+            AlgorithmJob.status == "running",
+            AlgorithmJob.worker_id == worker_id,
+            AlgorithmJob.lease_expires_at.is_not(None),
+            AlgorithmJob.lease_expires_at > now,
+            AlgorithmJob.progress <= progress,
+        )
+        .values(stage=stage, progress=progress)
+        .execution_options(synchronize_session=False)
+    )
+    if updated.rowcount != 1:
+        db.rollback()
+        _refresh_owned_job(db, job_id=job_id, worker_id=worker_id)
+        raise JobInputError("变式算法进度不能回退")
+    db.commit()
+
+
+def _write_owned_variant_persisting(
+    db: Session, *, job_id: str, worker_id: str
+) -> None:
+    now = utc_now()
+    updated = db.execute(
+        update(AlgorithmJob)
+        .where(
+            AlgorithmJob.id == job_id,
+            AlgorithmJob.status == "running",
+            AlgorithmJob.worker_id == worker_id,
+            AlgorithmJob.lease_expires_at.is_not(None),
+            AlgorithmJob.lease_expires_at > now,
+            AlgorithmJob.progress <= 85,
+        )
+        .values(stage="persisting", progress=85)
+        .execution_options(synchronize_session=False)
+    )
+    if updated.rowcount != 1:
+        db.rollback()
+        raise JobLeaseLost(f"algorithm job lease lost: {job_id}")
+    db.commit()
 
 
 def enqueue_extraction_job(
@@ -1231,64 +1365,292 @@ def persist_planning_result(
 
 def build_variant_input(
     db: Session, job: AlgorithmJob
-) -> tuple[QuestionOutput, int, VariantConstraints]:
+) -> tuple[VariantGenerationContext, int, VariantConstraints]:
+    if job.kind != "variant_generation":
+        raise JobInputError("任务不是变式生成任务")
     if not job.question_id or not job.course_id:
         raise JobInputError("变式任务缺少原题")
-    question = db.scalar(
-        select(Question)
-        .options(
-            selectinload(Question.knowledge_point_links).selectinload(
-                QuestionKnowledgePoint.knowledge_point
-            ),
-            selectinload(Question.source_chunk_links).selectinload(QuestionSourceChunk.chunk),
+
+    payload = job.input_payload
+    if type(payload) is not dict:
+        raise JobInputError("变式任务 payload 必须是对象")
+    unknown_fields = set(payload) - VARIANT_PAYLOAD_FIELDS
+    if unknown_fields:
+        raise JobInputError(
+            f"变式任务包含不支持的字段: {', '.join(sorted(unknown_fields))}"
         )
-        .where(Question.id == job.question_id, Question.course_id == job.course_id)
+    missing_fields = VARIANT_PAYLOAD_FIELDS - set(payload)
+    if missing_fields:
+        raise JobInputError(
+            f"变式任务缺少字段: {', '.join(sorted(missing_fields))}"
+        )
+    source_submission_id = payload["sourceSubmissionId"]
+    if type(source_submission_id) is not str or not source_submission_id.strip():
+        raise JobInputError("变式任务 sourceSubmissionId 必须是非空字符串")
+    count = payload["count"]
+    if type(count) is not int or not 1 <= count <= 10:
+        raise JobInputError("变式任务 count 必须是 1 到 10 的整数")
+    algorithm_version = payload["algorithmVersion"]
+    if (
+        type(algorithm_version) is not str
+        or algorithm_version != VARIANT_ALGORITHM_VERSION
+    ):
+        raise JobInputError("变式任务 algorithmVersion 不受支持")
+    raw_constraints = payload["constraints"]
+    if type(raw_constraints) is not dict:
+        raise JobInputError("变式任务 constraints 必须是对象")
+    if set(raw_constraints) != VARIANT_CONSTRAINT_FIELDS:
+        raise JobInputError("变式任务 constraints 字段不完整或包含未知字段")
+    try:
+        constraints = VariantConstraints.model_validate(raw_constraints, strict=True)
+    except ValueError as error:
+        raise JobInputError("变式任务 constraints 无效") from error
+
+    course = db.get(Course, job.course_id)
+    if course is None:
+        raise JobInputError("变式任务课程已不存在")
+    question = db.scalar(
+        select(Question).where(
+            Question.id == job.question_id,
+            Question.course_id == job.course_id,
+        )
     )
     if question is None:
-        raise JobInputError("原题已不存在")
-    point_keys = [
-        link.knowledge_point.algorithm_key or link.knowledge_point.id
-        for link in question.knowledge_point_links
-    ]
-    chunk_keys = [link.chunk.external_key for link in question.source_chunk_links]
-    if not point_keys or not chunk_keys:
-        raise JobInputError("原题缺少知识点或资料溯源，不能生成变式")
-    answer: str | list[str] = question.answer
-    if question.type == "multiple_choice":
+        raise JobInputError("原题与任务课程不匹配或已不存在")
+    if question.parent_question_id is not None:
+        raise JobInputError("变式题不能再次生成变式")
+    if not question.explanation.strip():
+        raise JobInputError("原题缺少解析，不能生成变式")
+
+    submission = db.get(Submission, source_submission_id)
+    if submission is None:
+        raise JobInputError("冻结的错误作答已不存在")
+    if submission.user_id != course.user_id:
+        raise JobInputError("冻结的错误作答不属于课程用户")
+    if submission.course_id != course.id:
+        raise JobInputError("冻结的错误作答不属于任务课程")
+    if submission.question_id != question.id:
+        raise JobInputError("冻结的错误作答不属于原题")
+    if submission.correct is not False:
+        raise JobInputError("冻结记录不是错误作答")
+    if submission.action != "submit":
+        raise JobInputError("冻结记录 action 必须是 submit")
+
+    point_rows = db.execute(
+        select(QuestionKnowledgePoint, KnowledgePoint)
+        .join(
+            KnowledgePoint,
+            KnowledgePoint.id == QuestionKnowledgePoint.knowledge_point_id,
+        )
+        .where(QuestionKnowledgePoint.question_id == question.id)
+        .order_by(
+            QuestionKnowledgePoint.is_primary.desc(),
+            KnowledgePoint.level,
+            KnowledgePoint.id,
+        )
+    ).all()
+    if not point_rows:
+        raise JobInputError("原题缺少知识点，不能生成变式")
+    points = [point for _link, point in point_rows]
+    if any(point.course_id != course.id or not point.is_active for point in points):
+        raise JobInputError("原题知识点不属于课程或已失效")
+    point_keys = [point.algorithm_key or point.id for point in points]
+    if len(point_keys) != len(set(point_keys)):
+        raise JobInputError("原题知识点 key 必须唯一")
+
+    chunk_rows = db.execute(
+        select(QuestionSourceChunk, SourceChunk)
+        .join(SourceChunk, SourceChunk.id == QuestionSourceChunk.chunk_id)
+        .where(QuestionSourceChunk.question_id == question.id)
+        .order_by(SourceChunk.material_id, SourceChunk.position, SourceChunk.id)
+    ).all()
+    if not chunk_rows:
+        raise JobInputError("原题缺少资料片段，不能生成变式")
+    chunks = [chunk for _link, chunk in chunk_rows]
+    if any(chunk.course_id != course.id or not chunk.is_active for chunk in chunks):
+        raise JobInputError("原题资料片段不属于课程或已失效")
+    chunk_keys = [chunk.external_key for chunk in chunks]
+    if len(chunk_keys) != len(set(chunk_keys)):
+        raise JobInputError("原题资料片段 key 必须唯一")
+
+    point_by_id = {point.id: point for point in points}
+    chunk_by_id = {chunk.id: chunk for chunk in chunks}
+    trace_rows = db.execute(
+        select(KnowledgePointChunk).where(
+            KnowledgePointChunk.knowledge_point_id.in_(point_by_id),
+            KnowledgePointChunk.chunk_id.in_(chunk_by_id),
+        )
+    ).scalars().all()
+    traces_by_point: dict[str, list[KnowledgePointChunk]] = {
+        point_id: [] for point_id in point_by_id
+    }
+    for trace in trace_rows:
+        traces_by_point[trace.knowledge_point_id].append(trace)
+    if any(not traces for traces in traces_by_point.values()):
+        raise JobInputError("原题知识点与资料片段缺少可追溯交集")
+
+    def decode_answer(raw: str, *, label: str) -> str | list[str]:
+        if type(raw) is not str or not raw.strip():
+            raise JobInputError(f"{label}不能为空")
+        if question.type != "multiple_choice":
+            return raw
         try:
-            decoded = json.loads(question.answer)
-            if isinstance(decoded, list):
-                answer = [str(item) for item in decoded]
-        except json.JSONDecodeError:
-            pass
-    contract = QuestionOutput(
-        key=question.id,
-        type=question.type,
-        question=question.question,
-        options=question.options,
-        answer=answer,
-        hint=question.hint,
-        explanation=question.explanation,
-        knowledge_point_keys=point_keys,
-        source_chunk_keys=chunk_keys,
-        difficulty=question.difficulty,
-        estimated_seconds=question.estimated_seconds,
-        chapter=question.task.chapter if question.task else None,
-    )
-    count = int(job.input_payload.get("count", 3))
-    count = max(1, min(count, 10))
-    return (
-        contract,
-        count,
-        VariantConstraints.model_validate(job.input_payload.get("constraints") or {}),
-    )
+            decoded = json.loads(raw)
+        except json.JSONDecodeError as error:
+            raise JobInputError(f"{label}多选答案不是合法 JSON") from error
+        if (
+            type(decoded) is not list
+            or not decoded
+            or any(type(item) is not str or not item.strip() for item in decoded)
+            or len(decoded) != len(set(decoded))
+        ):
+            raise JobInputError(f"{label}多选答案必须是非空唯一字符串数组")
+        return decoded
+
+    submitted_at = submission.created_at
+    if submitted_at.tzinfo is None or submitted_at.utcoffset() is None:
+        submitted_at = submitted_at.replace(tzinfo=UTC)
+    else:
+        submitted_at = submitted_at.astimezone(UTC)
+
+    point_contracts = []
+    for point in points:
+        traces = sorted(
+            traces_by_point[point.id],
+            key=lambda trace: (
+                chunk_by_id[trace.chunk_id].material_id,
+                chunk_by_id[trace.chunk_id].position,
+                trace.chunk_id,
+            ),
+        )
+        point_contracts.append(
+            KnowledgePointOutput(
+                key=point.algorithm_key or point.id,
+                name=point.name,
+                summary=point.description or point.name,
+                level=point.level,
+                importance=point.importance,
+                difficulty=point.difficulty,
+                tags=point.tags,
+                chunk_refs=[
+                    ChunkReference(
+                        chunk_key=chunk_by_id[trace.chunk_id].external_key,
+                        relevance=trace.relevance,
+                    )
+                    for trace in traces
+                ],
+            )
+        )
+    try:
+        question_contract = QuestionOutput(
+            key=question.id,
+            type=question.type,
+            question=question.question,
+            options=question.options,
+            answer=decode_answer(question.answer, label="原题"),
+            hint=question.hint,
+            explanation=question.explanation,
+            knowledge_point_keys=point_keys,
+            source_chunk_keys=chunk_keys,
+            difficulty=question.difficulty,
+            estimated_seconds=question.estimated_seconds,
+            chapter=question.task.chapter if question.task else None,
+        )
+        context = VariantGenerationContext(
+            course=VariantCourseContext(
+                id=course.id,
+                name=course.name,
+                goal=course.goal,
+                knowledge_points=point_contracts,
+                chunks=[chunk_as_contract(chunk) for chunk in chunks],
+            ),
+            question=question_contract,
+            learner_error=LearnerErrorEvidence(
+                submission_id=submission.id,
+                answer=decode_answer(submission.answer, label="错误作答"),
+                used_hint=submission.used_hint,
+                submitted_at=submitted_at,
+                solution_steps=[],
+            ),
+        )
+    except JobInputError:
+        raise
+    except ValueError:
+        raise JobInputError("变式任务上下文未通过契约校验") from None
+    return context, count, constraints
 
 
 def persist_variant_result(
-    db: Session, *, job: AlgorithmJob, result: VariantGenerationResult
+    db: Session,
+    *,
+    job_id: str,
+    worker_id: str,
+    result: VariantGenerationResult,
 ) -> AlgorithmJob:
+    db.expire_all()
+    job = db.scalar(
+        select(AlgorithmJob)
+        .where(AlgorithmJob.id == job_id)
+        .with_for_update()
+    )
+    lease_expires_at = job.lease_expires_at if job is not None else None
+    if lease_expires_at is not None and (
+        lease_expires_at.tzinfo is None or lease_expires_at.utcoffset() is None
+    ):
+        lease_expires_at = lease_expires_at.replace(tzinfo=UTC)
+    if (
+        job is None
+        or job.status != "running"
+        or job.worker_id != worker_id
+        or lease_expires_at is None
+        or lease_expires_at <= utc_now()
+    ):
+        raise JobLeaseLost(f"algorithm job lease lost: {job_id}")
     if job.kind != "variant_generation" or not job.course_id or not job.question_id:
         raise ValueError("job is not a question variant-generation job")
+    payload = job.input_payload
+    metadata = result.metadata
+    registration = registry.variant_registration_identity()
+    if (
+        type(payload) is not dict
+        or result.schema_version != job.schema_version
+        or result.original_question_id != job.question_id
+        or metadata.requested_count != payload.get("count")
+        or metadata.generated_count != len(result.variants)
+        or metadata.generated_count == 0
+        or metadata.generated_count > metadata.requested_count
+        or metadata.algorithm_version != payload.get("algorithmVersion")
+        or metadata.source_submission_id != payload.get("sourceSubmissionId")
+        or registration is None
+        or metadata.provider != registration.provider
+        or metadata.model != registration.model
+        or metadata.subject_family not in VARIANT_SUBJECT_FAMILIES
+        or metadata.diagnosis_type not in VARIANT_DIAGNOSIS_TYPES
+    ):
+        raise ProviderOutputInvalid("variant result does not match the frozen job payload")
+    summary = metadata.validation_summary
+    generation_rounds = summary.get("generation_rounds")
+    rejected_count = summary.get("rejected_count")
+    max_rounds = get_settings().variant_max_generation_rounds
+    max_rejected = (
+        metadata.requested_count * generation_rounds - metadata.generated_count
+        if type(generation_rounds) is int
+        else -1
+    )
+    if (
+        type(generation_rounds) is not int
+        or not 1 <= generation_rounds <= max_rounds
+        or type(rejected_count) is not int
+        or rejected_count < 0
+        or rejected_count > max_rejected
+    ):
+        raise ProviderOutputInvalid("variant validation summary is inconsistent")
+    validation_summary = {
+        "requestedCount": metadata.requested_count,
+        "acceptedCount": metadata.generated_count,
+        "rejectedCount": rejected_count,
+        "generationRounds": generation_rounds,
+    }
     original = db.get(Question, job.question_id)
     if original is None or original.course_id != job.course_id:
         raise JobInputError("原题已不存在")
@@ -1320,12 +1682,27 @@ def persist_variant_result(
     job.error = None
     job.error_code = None
     finish_job(job)
+    warnings = (
+        []
+        if metadata.generated_count == metadata.requested_count
+        else [
+            f"仅生成 {metadata.generated_count}/{metadata.requested_count} 道通过校验的变式题"
+        ]
+    )
     job.output_payload = {
         "schemaVersion": result.schema_version,
         "originalQuestionId": original.id,
         "variantIds": variant_ids,
-        "generatedCount": len(variant_ids),
-        "warnings": result.warnings,
+        "requestedCount": metadata.requested_count,
+        "generatedCount": metadata.generated_count,
+        "algorithmVersion": metadata.algorithm_version,
+        "provider": metadata.provider,
+        "model": metadata.model,
+        "subjectFamily": metadata.subject_family,
+        "diagnosisType": metadata.diagnosis_type,
+        "sourceSubmissionId": metadata.source_submission_id,
+        "validationSummary": validation_summary,
+        "warnings": warnings,
     }
     db.commit()
     return job
@@ -1350,6 +1727,88 @@ def fail_algorithm_job(db: Session, *, job_id: str, error: Exception) -> Algorit
     job.worker_id = None
     if can_retry:
         job.available_at = utc_now() + timedelta(seconds=_retry_delay(job.attempt_count))
+    else:
+        finish_job(job)
+    db.commit()
+    return job
+
+
+def fail_owned_variant_job(
+    db: Session,
+    *,
+    job_id: str,
+    worker_id: str,
+    error: Exception,
+) -> AlgorithmJob | None:
+    """Persist a variant failure only while this worker still owns a live lease."""
+
+    db.rollback()
+    now = utc_now()
+    job = db.scalar(
+        select(AlgorithmJob)
+        .where(
+            AlgorithmJob.id == job_id,
+            AlgorithmJob.kind == "variant_generation",
+            AlgorithmJob.status == "running",
+            AlgorithmJob.worker_id == worker_id,
+            AlgorithmJob.lease_expires_at.is_not(None),
+            AlgorithmJob.lease_expires_at > now,
+        )
+        .with_for_update()
+    )
+    if job is None:
+        db.rollback()
+        return db.get(AlgorithmJob, job_id)
+
+    error_code, public_error, retryable = _failure_details(job.kind, error)
+    can_retry = retryable and job.attempt_count < job.max_attempts
+    logger.error(
+        "algorithm job %s failed businessCode=%s errorType=%s",
+        job_id,
+        error_code,
+        type(error).__name__,
+    )
+    available_at = None
+    if can_retry:
+        retry_at = error.retry_at if isinstance(error, ProviderRateLimited) else None
+        retry_after = (
+            error.retry_after_seconds
+            if isinstance(error, ProviderRateLimited)
+            else None
+        )
+        if retry_at is not None:
+            try:
+                if (
+                    isinstance(retry_at, datetime)
+                    and retry_at.tzinfo is not None
+                    and retry_at.utcoffset() is not None
+                ):
+                    available_at = max(now, retry_at.astimezone(UTC))
+            except (OverflowError, TypeError, ValueError):
+                available_at = None
+        elif type(retry_after) is int and retry_after >= 0:
+            try:
+                available_at = now + timedelta(seconds=retry_after)
+            except (OverflowError, ValueError):
+                available_at = None
+        if available_at is None:
+            fallback_delay = _retry_delay(job.attempt_count)
+            try:
+                available_at = now + timedelta(seconds=fallback_delay)
+            except (OverflowError, ValueError):
+                available_at = now
+
+    job.status = "pending" if can_retry else "failed"
+    job.stage = "retry_wait" if can_retry else "failed"
+    job.progress = 0 if can_retry else 100
+    job.error = public_error
+    job.error_code = error_code
+    job.finished_at = None if can_retry else now
+    job.lease_expires_at = None
+    job.heartbeat_at = None
+    job.worker_id = None
+    if can_retry:
+        job.available_at = available_at
     else:
         finish_job(job)
     db.commit()
@@ -1394,25 +1853,56 @@ def run_one_variant_job(db: Session) -> AlgorithmJob | None:
         return None
     worker_id = job.worker_id or WORKER_INSTANCE_ID
     try:
-        question, count, constraints = build_variant_input(db, job)
-        job.stage = "algorithm_running"
-        job.progress = 20
-        db.commit()
+        context, count, constraints = build_variant_input(db, job)
+
+        def report_progress(stage: str, progress: int) -> None:
+            if (
+                type(stage) is str
+                and stage == "completed"
+                and type(progress) is int
+                and progress == 100
+            ):
+                _assert_owned_job_lease(db, job_id=job.id, worker_id=worker_id)
+                return
+            if type(stage) is not str or stage not in VARIANT_PROGRESS_STAGES:
+                _assert_owned_job_lease(db, job_id=job.id, worker_id=worker_id)
+                raise JobInputError("变式算法报告了无效阶段")
+            if type(progress) is not int or not 0 <= progress <= 84:
+                _assert_owned_job_lease(db, job_id=job.id, worker_id=worker_id)
+                raise JobInputError("变式算法报告了无效进度")
+            _write_owned_variant_progress(
+                db,
+                job_id=job.id,
+                worker_id=worker_id,
+                stage=stage,
+                progress=progress,
+            )
+
         with job_lease_heartbeat(job.id, worker_id):
             result = registry.variant_generator.generate(
-                question=question,
+                context=context,
                 count=count,
                 constraints=constraints,
+                progress=report_progress,
             )
-        result = VariantGenerationResult.model_validate(result)
-        job = _refresh_owned_job(db, job_id=job.id, worker_id=worker_id)
-        job.stage = "persisting"
-        job.progress = 85
-        db.commit()
-        return persist_variant_result(db, job=job, result=result)
+            result = VariantGenerationResult.model_validate(result)
+            _write_owned_variant_persisting(
+                db, job_id=job.id, worker_id=worker_id
+            )
+            return persist_variant_result(
+                db,
+                job_id=job.id,
+                worker_id=worker_id,
+                result=result,
+            )
     except JobLeaseLost:
         db.rollback()
         logger.warning("discarded variant result after lease loss job=%s", job.id)
         return db.get(AlgorithmJob, job.id)
     except Exception as exc:
-        return fail_algorithm_job(db, job_id=job.id, error=exc)
+        return fail_owned_variant_job(
+            db,
+            job_id=job.id,
+            worker_id=worker_id,
+            error=exc,
+        )

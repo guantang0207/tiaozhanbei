@@ -1,0 +1,34 @@
+{
+  "expectedSubjectFamily": "language",
+  "problem": {
+    "problem_id": "language-1",
+    "course_name": "语文阅读",
+    "course_goal": "理解语境中的词语含义",
+    "question_type": "short_answer",
+    "problem_text": "文中“春风又绿江南岸”的“绿”表达了什么？",
+    "options": null,
+    "standard_answer": "春风使江南重新呈现绿色生机",
+    "standard_solution": "依据诗句语境，“绿”写出春风吹拂后江南恢复绿色与生机。",
+    "knowledge_concepts": [{"key": "kp-context", "name": "语境理解"}],
+    "source_evidence": [{"key": "chunk-poem", "content": "“绿”在诗句中把春风带来的江南变化写得可感。"}],
+    "difficulty": 2,
+    "student_answer": "一种颜色名称",
+    "student_solution_steps": [],
+    "used_hint": false
+  },
+  "llmScript": [
+    {"schema": "AlignmentResult", "response": {"first_difference": "学生只解释字面颜色，未结合语境。", "first_error_step": null}},
+    {"schema": "HypothesisList", "response": {"error_types": ["reading_comprehension_error"]}},
+    {"schema": "DiagnosisVerdict", "response": {"problem_id": "language-1", "subject_family": "language", "error_type": "reading_comprehension_error", "error_description": "忽略诗句语境中的动态表达。", "first_error_step": null, "target_knowledge_point_keys": ["kp-context"], "evidence_reviews": [{"evidence_key": "chunk-poem", "supports_diagnosis": true, "explanation": "资料说明该词需要结合语境理解。"}], "confidence": 0.88, "evidence_sufficient": true, "needs_human_review": false}},
+    {"schema": "CandidateBatch", "response": {"candidates": [
+      {"candidate_id": "language-c1", "question_type": "short_answer", "problem_text": "文中“柳条笑弯了腰”中的“笑”有什么表达作用？", "options": null, "standard_answer": "写出柳条在春风中轻盈摆动的生机", "standard_solution": "依据语境，“笑”把柳条人格化，表达春日生机。", "knowledge_point_keys": ["kp-context"], "source_chunk_keys": ["chunk-poem"], "difficulty": 2, "variant_strategy": "change_context", "subject_family": "language", "diagnosis_summary": "训练语境含义理解"},
+      {"candidate_id": "language-c2", "question_type": "short_answer", "problem_text": "句中“雨脚轻轻走来”的“走来”表现了什么？", "options": null, "standard_answer": "表现细雨逐渐到来的动态过程", "standard_solution": "依据句子语境，“走来”赋予细雨动态感，表达雨势渐近。", "knowledge_point_keys": ["kp-context"], "source_chunk_keys": ["chunk-poem"], "difficulty": 2, "variant_strategy": "change_conditions", "subject_family": "language", "diagnosis_summary": "避免只作字面解释"},
+      {"candidate_id": "language-c3", "question_type": "short_answer", "problem_text": "“山色醒了”中的“醒”传达了怎样的景象？", "options": null, "standard_answer": "传达山林由沉寂转为明朗有生气的景象", "standard_solution": "文中用“醒”表达山色恢复明朗与活力的含义。", "knowledge_point_keys": ["kp-context"], "source_chunk_keys": ["chunk-poem"], "difficulty": 2, "variant_strategy": "target_misconception", "subject_family": "language", "diagnosis_summary": "针对脱离语境的错误"}
+    ]}},
+    {"schema": "EvidenceReviewBatch", "response": {"reviews": [
+      {"candidate_id": "language-c1", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "language-c2", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []},
+      {"candidate_id": "language-c3", "knowledge_point_consistency": 0.95, "source_support": 0.95, "answer_solution_consistency": 0.95, "training_alignment": 0.95, "unsupported_fact_safety": 0.95, "hard_failure_reasons": []}
+    ]}}
+  ]
+}

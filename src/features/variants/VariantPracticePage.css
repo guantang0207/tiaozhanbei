@@ -47,6 +47,54 @@
   cursor: pointer;
 }
 
+.vp-generation-progress,
+.vp-generation-warning {
+  margin: 16px;
+  padding: 14px 16px;
+  border-radius: 12px;
+}
+
+.vp-generation-progress {
+  background: #fff;
+  border: 1px solid var(--border-light);
+}
+
+.vp-generation-progress-copy {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+  color: var(--text-dark);
+  font-size: 14px;
+}
+
+.vp-generation-progress-copy strong {
+  color: var(--primary);
+}
+
+.vp-generation-progress progress {
+  display: block;
+  width: 100%;
+  height: 8px;
+  accent-color: var(--primary);
+}
+
+.vp-generation-warning {
+  background: #fff8e1;
+  border: 1px solid #ffe082;
+  color: #795548;
+  font-size: 14px;
+  line-height: 1.6;
+}
+
+.vp-generation-warning p {
+  margin: 0;
+}
+
+.vp-generation-warning p + p {
+  margin-top: 6px;
+}
+
 .vp-question-area {
   padding: 16px;
 }
